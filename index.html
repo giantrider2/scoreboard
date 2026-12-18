@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>만능 점수판</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:1.5vh 2vw;max-width:1450px;background:#102041;color:white;font:bold 16px system-ui,sans-serif}
+header,footer,article,nav,.line{display:flex;align-items:center;gap:clamp(5px,1vw,18px)}
+header,footer{justify-content:space-between;min-height:max(8vh,48px)}
+button,select,input{font:inherit;border:0;border-radius:10px;padding:10px 14px;min-width:0}
+button,select{background:#2b4166;color:white;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button:hover{filter:brightness(1.12)}button:active{transform:scale(.96)}button:disabled{opacity:.45}
+#titleBtn{background:none;font-size:clamp(20px,3.8vmin,48px);padding:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#edit,#save{background:#66efd0;color:#102041}small,#count{color:#bdd4f9}nav{flex:none}
+main{display:grid;gap:.8vh;margin:1vh 0}
+article{height:clamp(56px,var(--height),19vh);background:white;color:#132344;border-radius:15px;padding:0 1vw;border:3px solid transparent;font-size:clamp(20px,min(4.3vw,var(--size)),56px)}
+i{background:var(--c);min-width:1.65em;text-align:center;border-radius:40%;font-style:normal;font-size:.63em;line-height:1.65}b{max-width:30%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}span{font-size:.68em;min-width:1.4em}
+section{flex:1;background:#edf1f7;border-radius:30px;overflow:hidden}section div{background:var(--c);height:1.7vh;transition:width .2s}
+strong{min-width:2em;text-align:center;font-size:1.25em;margin-left:auto}
+article button{height:80%;width:13%;padding:0;font-size:.82em;background:#e9eef7;color:#183158}article button:last-child{background:#1455ca;color:white}.top{border-color:#ffca32;background:#fff7d8}
+dialog{width:min(94vw,510px);border:none;border-radius:20px;padding:22px;color:#142749}dialog::backdrop{background:#061532cc}form{display:flex;flex-direction:column;gap:12px;max-height:80dvh}h2{margin:0}input{background:#f1f5fc;width:100%;color:inherit}#list{overflow:auto;min-height:70px}.line{margin-bottom:6px}.line button{background:#ffedef;color:#ab2439}.line em{min-width:2em;text-align:center;font-style:normal}form nav{justify-content:flex-end}#add{background:#e3efff;color:#194d9e}#empty{padding:30px}
+@media(max-width:740px){header{flex-wrap:wrap}header nav{width:100%;justify-content:space-between}small,section{display:none}article button{width:16%;min-width:42px}article{font-size:clamp(16px,4.6vw,26px)}button,select{padding:8px;font-size:14px}b{max-width:24%}span{min-width:0}strong{min-width:0}}
+#finish{background:#ffce45;color:#172744}#results{text-align:center;width:min(94vw,680px);max-height:90vh;overflow:auto;background:#fff9e7}#results h2{font-size:2em}#winner{font-size:clamp(24px,5vw,48px);color:#a65c00;margin:18px 0;overflow-wrap:anywhere}#ranking{padding:0;list-style:none;text-align:left}#ranking li{display:flex;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #e3d8b9}#results nav{justify-content:center;flex-wrap:wrap}#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}#confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 3s linear both}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}footer{flex-wrap:wrap}
+</style>
+<header><button id="titleBtn" title="제목 수정"></button><nav><output id="count"></output><label>배점 <select id="unit"><option value="1">1점</option><option value="5">5점</option><option value="10">10점</option><option value="100">100점</option></select></label><button id="edit">제목·명단 편집</button></nav></header>
+<main></main><footer><button id="undo">↶ 되돌리기</button><small id="hint"></small><button id="finish">🏁 게임 종료 · 결과 발표</button><button id="reset">점수 초기화</button></footer>
+<dialog id="panel"><form><h2>점수판 편집</h2><label for="heading">제목</label><input id="heading" maxlength="60" required><label id="total"></label><div id="list"></div><button type="button" id="add">＋ 참가자 추가</button><nav><button type="button" id="cancel">취소</button><button id="save">저장</button></nav></form></dialog>
+<dialog id="results"><div id="confetti" aria-hidden="true"></div><h2>🎉 최종 결과 🎉</h2><div id="winner"></div><ol id="ranking"></ol><nav><button id="replay">🔊 빵빠레 다시 듣기</button><button id="closeResults">점수판 보기</button></nav></dialog>
+<script>
+const $=s=>document.querySelector(s),panel=$('#panel'),list=$('#list'),unit=$('#unit'),stack=[],key='universal-board-v1',palette=['#ff9688','#ffc85a','#85e2b8','#7dd8fa','#a9a4ff','#ffade0','#b8df65','#ffba83']
+let board={title:'만능 점수판',players:Array.from({length:8},(_,i)=>'학생 '+(i+1)).map(name=>({name,score:0}))}
+try{const old=JSON.parse(localStorage.getItem(key));if(old&&Array.isArray(old.players)){board=old;unit.value=old.unit||1}}catch{}
+function remember(){stack.push(JSON.stringify(board));if(stack.length>200)stack.shift()}
+function draw(){
+const p=board.players,n=p.length,m=$('main'),high=Math.max(0,...p.map(x=>x.score)),height=79/Math.max(1,n)-.8
+document.title=board.title;$('#titleBtn').textContent='🏆 '+board.title;$('#count').textContent=n+'명'
+m.style.setProperty('--height',height+'vh');m.style.setProperty('--size',height*.48+'vh')
+if(m.children.length!==n||!n||m.querySelector('#empty')){
+m.replaceChildren()
+if(!n){const btn=document.createElement('button');btn.id='empty';btn.textContent='＋ 참가자 추가';btn.onclick=()=>edit(true);m.append(btn)}
+p.forEach((x,i)=>{
+let r=document.createElement('article')
+r.style.setProperty('--c',palette[i%8])
+r.innerHTML='<i></i><b></b><span></span><section><div></div></section><strong></strong><button></button><button></button>'
+r.children[0].textContent=i+1
+r.children[5].onclick=()=>change(i,-1);r.children[6].onclick=()=>change(i,1);m.append(r)})}
+p.forEach(({name,score},i)=>{
+const r=m.children[i],c=r.children
+r.classList.toggle('top',p.some(x=>x.score<score)&&p.every(x=>x.score<=score))
+c[1].textContent=c[1].title=name;c[2].textContent=r.classList.contains('top')?'👑':''
+c[3].firstChild.style.width=(score>0?100*score/high:0)+'%';c[4].textContent=score
+c[5].textContent='−'+unit.value;c[6].textContent='+'+unit.value
+c[5].ariaLabel=name+' 감점';c[6].ariaLabel=name+' 득점'})
+$('#undo').disabled=!stack.length;$('#reset').disabled=!n;$('#finish').disabled=!n;$('#finish').textContent=board.finished?'🏆 최종 결과 보기':'🏁 게임 종료 · 결과 발표';$('#edit').disabled=$('#titleBtn').disabled=unit.disabled=!!board.finished; m.querySelectorAll('article button').forEach(b=>b.disabled=!!board.finished)
+$('#hint').textContent=n?(n===1?'숫자키 1':'숫자키 1~'+Math.min(9,n))+'로 득점 · Shift와 함께 누르면 감점'+(n>9?' · 10번부터는 버튼 사용':''):''
+board.unit=unit.value;try{localStorage.setItem(key,JSON.stringify(board))}catch{}}
+function change(i,d){if(board.finished||!board.players[i])return;remember();board.players[i].score+=d*Number(unit.value);draw()}
+function number(){Array.from(list.children).forEach((r,i)=>{r.firstChild.textContent=i+1;r.children[1].ariaLabel=(i+1)+'번 이름'});$('#total').textContent='참가자 '+list.children.length+'명'}
+function add(name='',score=0){
+const r=document.createElement('div');r.className='line';r.innerHTML='<em></em><input required maxlength="30" placeholder="학생 또는 팀 이름"><button type="button">삭제</button>'
+r.score=score;r.children[1].value=name;r.lastChild.onclick=()=>{r.remove();number()};list.append(r);number();return r.children[1]}
+function edit(plus=false){list.replaceChildren();$('#heading').value=board.title;board.players.forEach(x=>add(x.name,x.score));number();panel.showModal();list.scrollTop=0;if(plus)add().focus();else $('#heading').select()}
+$('#titleBtn').onclick=$('#edit').onclick=()=>edit()
+$('#add').onclick=()=>add().focus();$('#cancel').onclick=()=>panel.close()
+$('form').onsubmit=e=>{e.preventDefault()
+for(const input of panel.querySelectorAll('input'))if(!input.value.trim()){input.value='';input.reportValidity();return}
+remember();board={title:$('#heading').value.trim(),players:Array.from(list.children,r=>({name:r.children[1].value.trim(),score:r.score}))};panel.close();draw()}
+unit.onchange=()=>{unit.blur();draw()}
+$('#undo').onclick=()=>{if(stack.length){board=JSON.parse(stack.pop());draw()}}
+$('#reset').onclick=()=>{if(confirm('제목과 명단을 유지하고 점수만 0점으로 바꿀까요?')){remember();board.players.forEach(x=>x.score=0);board.finished=false;draw()}}
+document.onkeydown=e=>{if(board.finished||$('#results').open||panel.open||e.target===unit||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+if(/^(Digit|Numpad)[1-9]$/.test(e.code)){e.preventDefault();change(+e.code.slice(-1)-1,e.shiftKey?-1:1)}}
+let audio;
+function fanfare(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();const t=audio.currentTime+.04;const notes=[[523.25,0,.15],[659.25,.16,.15],[783.99,.32,.15],[1046.5,.48,.65],[783.99,1.18,.18],[1046.5,1.38,.85],[659.25,1.38,.85],[523.25,1.38,.85]];for(const [hz,start,dur] of notes){const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.001,t+start);g.gain.exponentialRampToValueAtTime(.10,t+start+.025);g.gain.exponentialRampToValueAtTime(.001,t+start+dur);o.connect(g);g.connect(audio.destination);o.start(t+start);o.stop(t+start+dur+.02)}}catch{}}
+function celebrate(){const c=$('#confetti');c.replaceChildren();for(let i=0;i<65;i++){const el=document.createElement('i');el.style.cssText=`left:${Math.random()*100}%;background:${palette[i%8]};animation-delay:${Math.random()*.8}s;animation-duration:${2+Math.random()*2}s`;c.append(el)}fanfare()}
+function results(){const sorted=board.players.slice().sort((a,b)=>b.score-a.score);if(!sorted.length)return;const winners=sorted.filter(x=>x.score===sorted[0].score);$('#winner').textContent='👑 '+winners.map(x=>x.name).join(' · ')+' '+(winners.length>1?'공동 우승':'우승')+'!';const r=$('#ranking');r.replaceChildren();sorted.forEach((x,i)=>{const li=document.createElement('li'),name=document.createElement('span'),score=document.createElement('strong');name.textContent=(sorted.findIndex(y=>y.score===x.score)+1)+'위  '+x.name;score.textContent=x.score+'점';li.append(name,score);r.append(li)});$('#results').showModal();celebrate()}
+$('#finish').onclick=()=>{if(!board.players.length)return;if(!board.finished){remember();board.finished=true;draw()}results()};$('#replay').onclick=celebrate;$('#closeResults').onclick=()=>$('#results').close();
+draw()
+</script></html>
