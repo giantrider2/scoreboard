@@ -180,7 +180,7 @@ for(let [k,l] of Object.entries({move:'선택',text:'글자',pen:'펜',high:'형
 if(k=='shape')nav.append(document.createElement('i'))
 modes[k]=btn(nav,k,l,b=>{
 if(k=='image')return el('photo').click()
-if(k=='bg')return pop(b,'칠판 배경',[['배경선 간격·투명도',()=>backgroundSettings(b)],...names.map((s,t)=>[(t==pg.theme?'✓ ':'')+s,()=>{if(light(pg.theme)!=light(t))for(let o of pg.items)if(o.color==colors[light(t)?0:7])o.color=colors[light(t)?7:0];pg.theme=t;delete pg.bgSpacing;render();commit()}])])
+if(k=='bg')return pop(b,'칠판 배경',[['배경선 간격·투명도',()=>backgroundSettings(b)],...names.map((s,t)=>[(t==pg.theme?'✓ ':'')+s,()=>{if(light(pg.theme)!=light(t))for(let o of pg.items)if(o.color==colors[light(t)?0:7])o.color=colors[light(t)?7:0];pg.theme=t;delete pg.bgSpacing;render();commit()}]).filter((_,t)=>![1,2,3,4].includes(t))])
 if(k=='shape')return mathMenu(b)
 if(k==mode&&['pen','high'].includes(k))return pop(b,'펜 굵기',[2,5,9,14].map(v=>[(penWidth==v?'✓ ':'')+v+' px',()=>penWidth=v]))
 if(k==mode&&k=='erase')return pop(b,'지우기',[['펜과 도형만 지우기',()=>{pg.items=pg.items.filter(o=>o.type!='path');render();commit()}],['현재 칠판 비우기',clearPage]])
