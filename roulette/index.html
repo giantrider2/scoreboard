@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>모둠 점수 뽑기</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>룰렛 뽑기</title>
 <style>
 *{box-sizing:border-box}
 :root{color:#153e3a;background:#f3f7f5;font:600 16px/1.4 system-ui,"Malgun Gothic",sans-serif;scrollbar-gutter:stable;--line:#dbe6e1;--ink:#123e39;--green:#087863}
@@ -54,7 +54,7 @@ small{display:block;line-height:1.6;margin:12px 0}#error{color:#ac3724}#all{back
 @media(max-width:760px){main{display:block;padding-top:20px}figure{width:min(98%,51svh)}article{margin:16px auto;max-width:520px}header nav,#audio,header{gap:6px}#audio,label{font-size:12px;gap:4px}#audio span{display:none}input[type=range]{width:17vw}h1{font-size:18px;gap:5px}h1 span{font-size:20px;width:28px;height:28px;border-radius:9px}button,select{font-size:13px;padding:8px}#teams{margin:12px 0}section{min-height:95px}#go{padding:12px}#summary{font-size:13px}#motion{margin-top:12px}}
 @media(max-width:365px){article{padding:12px}header{justify-content:center}footer{flex-wrap:wrap}article nav{font-size:16px}}
 </style>
-<header><h1><span>✦</span> 모둠 점수 뽑기</h1><div id="audio"><label>배경음악<input id="music" type="range" value="28"><span></span></label><label>효과음<input id="fx" type="range" value="75"><span></span></label><button id="mute">전체 음소거</button></div>
+<header><h1><span>✦</span> 룰렛 뽑기</h1><div id="audio"><label>배경음악<input id="music" type="range" value="28"><span></span></label><label>효과음<input id="fx" type="range" value="75"><span></span></label><button id="mute">전체 음소거</button></div>
 <nav><button id="edit">항목 편집</button><button id="full">전체 화면</button></nav></header>
 <script src="./audio.js"></script>
 <main><div><figure><div class="track"><svg id="disk" viewBox="-232 -232 464 464" aria-label="1점부터 10점, 점수 초기화, 점수 교체 룰렛"></svg></div><div class="hub"><svg viewBox="0 0 64 64"><path fill="#c1f6ae" d="M28 3Q30 32 55 35Q30 38 28 63Q25 38 1 35Q25 32 28 3"/><path fill="white" d="M51 0Q52 12 64 13Q52 14 51 26Q50 14 38 13Q50 12 51 0"/></svg></div><svg id="pointer" viewBox="0 0 40 55"><path d="M2 13Q2 1 20 1T38 13L22 52Q20 56 18 52Z" fill="#123e39"/><circle cx="20" cy="14" r="8" fill="white"/><circle cx="20" cy="14" r="4" fill="#123e39"/></svg></figure><p id="summary"></p></div>
