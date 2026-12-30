@@ -34,7 +34,16 @@ nav{position:absolute;left:50%;transform:translateX(-50%);border-radius:20px;bac
 #menu #mathPreview svg{height:145px}
 #menu #mathButtons button:first-child{background:#08795e;color:white}
 .mathHit{pointer-events:none}.selectMode .mathHit{pointer-events:all;cursor:move}.mathObject.selected{outline:none}.mathObject.selected .mathHit{stroke:#55d9ff;stroke-width:2;stroke-dasharray:8 5;fill:transparent}
-footer nav{max-width:calc(100% - 150px)}#timebar{display:none}
+footer{justify-content:center;bottom:12px}
+footer nav{position:static;transform:none;max-width:100%;padding:4px;gap:2px;border-radius:15px;box-shadow:0 3px 14px #001e222b}
+footer nav button{width:auto;min-width:46px;height:44px;padding:0 6px;font-size:11px;gap:2px;border-radius:10px}
+footer nav svg{width:18px;height:18px}
+footer nav i{flex:none;height:23px;margin:0 2px}
+#pages{flex:none;gap:0}
+#pages button{min-width:30px;height:38px;padding:0 5px;flex-direction:row}
+#pages #count{gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:800px){footer{bottom:6px}footer nav{gap:1px;padding:3px}footer nav button{min-width:37px;height:40px;padding:0 4px}#pages button{min-width:26px;padding:0 3px}footer nav svg{width:16px;height:16px}}
+@media(max-width:650px){footer nav{flex-wrap:wrap;justify-content:center;max-width:min(100%,390px);row-gap:2px}footer nav button{height:36px}#pages button{height:32px}}#timebar{display:none}
 .pathSelection{position:absolute;border:1px dashed #55d9ff;pointer-events:none;z-index:5}.pathGrip{position:absolute;width:12px;height:12px;border:1px solid #08795e;background:white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:auto}.mathObject.selected .mathHit{stroke:none}
 #menu .mathToolGrid{display:grid;gap:5px}#menu .mathToolGrid button{min-width:0;min-height:30px;padding:5px 8px;justify-content:center;text-align:center;white-space:normal;line-height:1.2;font-size:13px}.fractionEditing svg .fractionCell{pointer-events:all;cursor:crosshair}.fractionEditing svg .fractionCell:hover{stroke:#ffae42;stroke-width:2}.fractionEditing svg{filter:drop-shadow(0 0 2px #ffe34f)}
 #menu:has(>.mathToolGrid){box-sizing:border-box;width:max-content!important;max-width:calc(100vw - 12px);padding:11px;max-height:calc(100dvh - 12px)!important}
@@ -59,7 +68,7 @@ footer nav{max-width:calc(100% - 150px)}#timebar{display:none}
 <div id="actions" class="group"></div><button id="save"></button><div id="clearTop" class="group"><button id="clearCurrentTop" title="현재 칠판 비우기">현재 칠판 비우기</button><button id="clearAllTop" title="전체 칠판 비우기">전체 칠판 비우기</button></div><div class="group" id="end"></div></header>
 <div id="viewport"><div id="paper"></div><div id="texture"></div>
 <div id="hint" hidden></div></div>
-<footer><div class="row glass" id="pages"></div><nav></nav></footer>
+<footer><nav><div class="row" id="pages"></div><i></i></nav></footer>
 <button id="deleteObj" class="glass" hidden style="position:fixed;top:115px;right:16px;z-index:4">선택 삭제</button><button id="exit" class="glass">판서 도구</button><div id="menu" hidden></div><div id="timer" hidden><strong></strong><div class=row><button id=pause>일시 정지</button><button id=reset>다시</button><button id=closeTime>닫기</button></div></div><div id="notice" hidden></div>
 <div id="slides" hidden style="position:fixed;inset:0;z-index:20;padding:4vw .375vw;font-size:5vw"><div id="lines" style="height:82%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere"></div><div class="row glass" style="position:absolute;bottom:20px;right:20px;font-size:16px"><button id="advance"></button><button id="stop">닫기</button></div></div><input type=file id=photo accept="image/png,image/jpeg,image/webp" hidden><input type=file id=file accept=".json" hidden>
 <script>
