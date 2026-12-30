@@ -82,7 +82,7 @@ el('deleteObj').onclick=()=>{if(sel)remove(sel)};function setMode(m){deselect();
 function point(e){return [(e.clientX-paper.getBoundingClientRect().left)/scale,(e.clientY-paper.getBoundingClientRect().top)/scale]}
 paper.onpointerdown=e=>{
 if(e.button!==0||drag)return
-let n=e.target.closest('.obj'),[x,y]=point(e),resize=e.target.classList.contains('handle')
+let n=e.target.closest('.obj'),[x,y]=point(e),resize=e.target.classList.contains('handle');if(mode=='shape'&&snap)[x,y]=snapPoint(x,y)
 if(mode=='text'&&n?.o.type=='text'&&n.o.html)return
 e.preventDefault()
 if(mode=='text'&&n?.o.type=='cover'){n.classList.toggle('open',n.o.open=!n.o.open);commit();return}
@@ -94,7 +94,7 @@ else if(mode=='cover')n=add({type:'cover',x,y,w:150,h:85})
 else n=add({type:'path',x,y,w:1,d:'M0 0 l.1 .1',color:mode=='high'&&ink=='#ffffff'?colors[1]:ink,width:mode=='high'?penWidth*7:penWidth,opacity:mode=='high'?.42:1})
 drag={n,x,y,resize,orig:{...n?.o},id:e.pointerId};states()}
 paper.onpointermove=e=>{if(!drag||e.pointerId!=drag.id)return
-let {n,x,y,orig,resize}=drag,[a,b]=point(e),u=Math.round(a-x),v=Math.round(b-y),o=n?.o
+let {n,x,y,orig,resize}=drag,[a,b]=point(e);if(mode=='shape'&&snap)[a,b]=snapPoint(a,b);let u=Math.round(a-x),v=Math.round(b-y),o=n?.o;if(mode=='shape'&&e.shiftKey&&['직선','화살표'].includes(shape)){let angle=Math.round(Math.atan2(v,u)/(Math.PI/4))*Math.PI/4,len=Math.hypot(u,v);u=Math.round(len*Math.cos(angle));v=Math.round(len*Math.sin(angle));if(snap){u=Math.round(u/50)*50;v=Math.round(v/50)*50}}
 if(mode=='erase'){let r=document.elementFromPoint(e.clientX,e.clientY)?.closest('.obj');if(r?.o.type=='path')remove(r);return}
 if(mode=='move'){if(resize){o.w=Math.max(40,orig.w+u);if(o.h)o.h=Math.max(30,orig.h+v)}else{o.x=clamp(orig.x+u,0,1570);o.y=clamp(orig.y+v,0,H-30)}pos(n,o)}
 else if(mode=='cover'){Object.assign(o,{x:Math.min(x,a),y:Math.min(y,b),w:Math.max(32,Math.abs(u)),h:Math.max(32,Math.abs(v))});pos(n,o)}
@@ -129,17 +129,20 @@ function present(){let n=active||paper.querySelector('.txt');if(!n||!n.innerText
 function advance(){if(idx==parts.length){showing=false;el('slides').hidden=true;return}let d=document.createElement('div');d.textContent=parts[idx++];el('lines').append(d);d.scrollIntoView({block:'nearest'});el('advance').textContent=idx==parts.length?'마치기':'다음 줄  '+idx+' / '+parts.length}
 el('advance').onclick=advance;el('stop').onclick=()=>{showing=false;el('slides').hidden=true}
 function covers(v){pg.items.forEach(o=>{if(o.type=='cover')o.open=v});render();commit()}
+let snap=false;
+function snapPoint(x,y){return snap?[Math.round(x/50)*50,Math.round(y/50)*50]:[x,y]}
 let modes={}
 for(let [k,l] of Object.entries({move:'선택',text:'글자',pen:'펜',high:'형광펜',erase:'지우개',shape:'도형',image:'이미지',cover:'가리개',bg:'배경'})){
 if(k=='shape')nav.append(document.createElement('i'))
 modes[k]=btn(nav,k,l,b=>{
 if(k=='image')return el('photo').click()
 if(k=='bg')return pop(b,'칠판 배경',names.map((s,t)=>[(t==pg.theme?'✓ ':'')+s,()=>{if(light(pg.theme)!=light(t))for(let o of pg.items)if(o.color==colors[light(t)?0:7])o.color=colors[light(t)?7:0];pg.theme=t;render();commit()}]))
-if(k=='shape')return pop(b,'도형 그리기',['직선','화살표','사각형','타원'].map(s=>[s,()=>{shape=s;setMode(k)}]))
+if(k=='shape')return pop(b,'도형 그리기',[...['직선','화살표','사각형','타원'].map(s=>[s,()=>{snap=false;shape=s;setMode(k)}]),['격자 직선 (50px)',()=>{snap=true;shape='직선';setMode(k);tip('격자 교점에 맞춰 직선을 그립니다. Shift로 방향 고정')}],['좌표로 선분 입력',()=>coordinateLine(b)]])
 if(k==mode&&['pen','high'].includes(k))return pop(b,'펜 굵기',[2,5,9,14].map(v=>[(penWidth==v?'✓ ':'')+v+' px',()=>penWidth=v]))
 if(k==mode&&k=='erase')return pop(b,'지우기',[['펜과 도형만 지우기',()=>{pg.items=pg.items.filter(o=>o.type!='path');render();commit()}],['현재 칠판 비우기',clearPage]])
 setMode(k);if(k=='erase')tip('필기와 도형을 지웁니다. 다른 항목은 선택 후 삭제하세요.');if(k=='cover')tip('드래그로 가린 뒤 글자 도구로 눌러 보세요')
 },true)}
+function coordinateLine(b){menu.innerHTML='<h4>좌표로 선분 입력</h4><p>칠판 중앙이 원점 (0, 0), 한 칸은 50px입니다.</p><div class="row">시작점 <input type="number" id="x1" value="-4" aria-label="시작 x"><input type="number" id="y1" value="0" aria-label="시작 y"></div><div class="row">끝점 <input type="number" id="x2" value="4" aria-label="끝 x"><input type="number" id="y2" value="0" aria-label="끝 y"></div>';menu.hidden=false;btn(menu,'','선분 그리기',()=>{let [x,y,a,b]=['x1','y1','x2','y2'].map(k=>Number(el(k).value));if(![x,y,a,b].every(Number.isFinite)||Math.max(Math.abs(x),Math.abs(a))>16||Math.max(Math.abs(y),Math.abs(b))>H/100)return tip('칠판 범위 안의 좌표를 입력하세요');add({type:'path',x:800+x*50,y:H/2-y*50,w:1,d:'M0 0L'+(a-x)*50+' '+(y-b)*50,color:ink,width:penWidth,opacity:1});menu.hidden=true;commit()});place(b)}
 function go(i){if(i<0||i>=doc.pages.length)return;doc.i=i;render();commit()}
 let prev=btn(el('pages'),'prev','이전 판서',()=>go(doc.i-1)),count=btn(el('pages'),'','페이지',b=>pop(b,'페이지 관리',[['현재 페이지 복제',()=>{doc.pages.splice(doc.i+1,0,structuredClone(pg));go(doc.i+1)}],['현재 페이지 삭제',()=>{if(doc.pages.length==1)return clearPage();if(confirm('현재 페이지를 삭제할까요?')){doc.pages.splice(doc.i,1);go(Math.min(doc.i,doc.pages.length-1))}}],...doc.pages.map((p,i)=>[(i==doc.i?'✓ ':'')+(i+1)+'쪽',()=>go(i)])])),next=btn(el('pages'),'next','다음 판서',()=>go(doc.i+1))
 count.id='count';el('pages').append(document.createElement('i'));btn(el('pages'),'add','새 판서',()=>{doc.pages.splice(doc.i+1,0,fresh(pg.theme));go(doc.i+1)})
