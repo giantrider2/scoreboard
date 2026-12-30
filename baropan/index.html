@@ -147,12 +147,14 @@ function picture(file){if(!file)return;let im=new Image,url=URL.createObjectURL(
 el('photo').onchange=e=>{picture(e.target.files[0]);e.target.value=''}
 document.onpaste=e=>{if(e.target.matches('input'))return;e.preventDefault();let f=e.clipboardData.files[0];if(f)return picture(f);field();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();picture(e.dataTransfer.files[0])}
-let total,left,end
-function start(s){total=left=s;end=Date.now()+s*1000;timer.hidden=false;el('pause').textContent='일시 정지';tick()}
-function tick(){el('clock').textContent=new Date().toTimeString().slice(0,5);if(timer.hidden)return;if(end)left=Math.max(0,Math.ceil((end-Date.now())/1000));timer.querySelector('strong').textContent=left?[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':'):'시간 종료';if(!left)end=0}
+let total,left,end,audioCtx
+function unlockAlarm(){try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
+function alarm(){try{if(!audioCtx)return;let t=audioCtx.currentTime;for(let i=0;i<6;i++){let o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=t+i*.36;o.type='sine';o.frequency.value=i%2?880:660;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.22,at+.025);g.gain.exponentialRampToValueAtTime(.001,at+.28);o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+.3)}}catch{}}
+function start(s){unlockAlarm();total=left=s;end=Date.now()+s*1000;timer.hidden=false;el('pause').textContent='일시 정지';tick()}
+function tick(){el('clock').textContent=new Date().toTimeString().slice(0,5);if(timer.hidden)return;if(end)left=Math.max(0,Math.ceil((end-Date.now())/1000));timer.querySelector('strong').textContent=left?[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':'):'시간 종료';if(!left&&end){end=0;alarm();tip('타이머 시간이 종료되었습니다')}}
 setInterval(tick,250);tick()
 el('pause').onclick=e=>{if(!left)return;end=end?0:Date.now()+left*1000;e.target.textContent=end?'일시 정지':'계속'}
-el('reset').onclick=()=>start(total);el('closeTime').onclick=()=>timer.hidden=true
+el('reset').onclick=()=>start(total);el('closeTime').onclick=()=>{timer.hidden=true;end=0}
 timer.onpointerdown=e=>{if(e.target.closest('button'))return;let x=e.clientX-timer.offsetLeft,y=e.clientY-timer.offsetTop;timer.setPointerCapture(e.pointerId);timer.onpointermove=a=>{timer.style.left=clamp(a.clientX-x,0,innerWidth-timer.offsetWidth)+'px';timer.style.top=clamp(a.clientY-y,0,innerHeight-timer.offsetHeight)+'px'};timer.onlostpointercapture=()=>timer.onpointermove=null}
 btn(el('timebar'),'time','타이머',b=>pop(b,'타이머',[...[.5,1,3,5,10,15].map(v=>[v<1?'30초':v+'분',()=>start(v*60)]),['직접 설정 (분:초)',()=>{menu.innerHTML='<h4>타이머 직접 설정</h4><div class="row"><input id="tmMin" type="number" min="0" max="999" value="0" aria-label="분">분 <input id="tmSec" type="number" min="0" max="59" value="30" aria-label="초">초</div>';menu.hidden=false;btn(menu,'','시작',()=>{let m=+el('tmMin').value,s=+el('tmSec').value;if(!Number.isInteger(m)||!Number.isInteger(s)||m<0||m>999||s<0||s>59||m*60+s===0)return tip('올바른 시간을 입력하세요');menu.hidden=true;start(m*60+s)});place(b)}]]),true)
 function download(blob,ext){let a=document.createElement('a');a.download='바로판서-'+Date.now()+'.'+ext;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
