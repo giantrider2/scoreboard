@@ -542,6 +542,9 @@ const formatPanel=document.createElement('div');formatPanel.id='formatPanel';for
 let formatButton=btn(nav,'align','글자 서식',()=>{formatPanel.hidden=!formatPanel.hidden;menu.hidden=true},true);
 document.addEventListener('pointerdown',e=>{if(!formatPanel.contains(e.target)&&!formatButton.contains(e.target))formatPanel.hidden=true},true);
 nav.append(document.createElement('i'),el('actions'),el('save'),el('end'));
+icons.popup='M3 5h18v15H3zM3 9h18M14 12h4v4M18 12l-6 6';
+btn(el('end'),'popup','팝업 창으로 열기',()=>{commit();let u=new URL(location.href);u.searchParams.set('popup','1');let w=window.open(u.href,'junlabBoardPopup','popup=yes,width='+Math.max(400,screen.availWidth-24)+',height='+Math.max(300,screen.availHeight-48)+',left=0,top=0,location=yes,menubar=no,toolbar=no,status=no,resizable=yes,scrollbars=no');if(w)w.focus();else tip('브라우저에서 팝업을 허용해 주세요')});
+
 btn(nav,'trash','선택 삭제',()=>multiDelete()).id='bottomDelete';
 const deleteControl=el('deleteObj');nav.append(deleteControl);el('bottomDelete').remove();deleteControl.className='';deleteControl.style.cssText='';deleteControl.innerHTML=icon('trash');deleteControl.title='선택 삭제';
 last=JSON.stringify(doc);render()
