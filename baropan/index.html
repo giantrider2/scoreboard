@@ -174,7 +174,7 @@ let dotMode='free',snap=false,zoomTab=false,boardZoom=1,zoomX=0,zoomY=0;
 function zoomTransform(){paper.style.transform='translate('+zoomX+'px,'+zoomY+'px) scale('+(scale*boardZoom)+')'}
 function snapPoint(x,y){return snap?[Math.round(x/50)*50,Math.round(y/50)*50]:[x,y]}
 let modes={}
-for(let [k,l] of Object.entries({move:'선택',text:'글자',pen:'펜',high:'형광펜',erase:'지우개',shape:'도형',image:'이미지',bg:'배경'})){
+for(let [k,l] of Object.entries({move:'선택',text:'글자',pen:'펜',high:'형광펜',erase:'지우개',shape:'수학',image:'이미지',bg:'배경'})){
 if(k=='shape')nav.append(document.createElement('i'))
 modes[k]=btn(nav,k,l,b=>{
 if(k=='image')return el('photo').click()
