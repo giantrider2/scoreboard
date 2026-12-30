@@ -48,7 +48,7 @@ function persist(){if(auto)try{localStorage[key]=last}catch{tip('자동 저장 �
 function commit(){let s=JSON.stringify(doc,(k,v)=>k=='items'?v.filter(o=>o.type!='text'||o.html):v);if(s!==last){historyList.push(last);if(historyList.length>60)historyList.shift();future=[];last=s;persist()}dirty=false;states()}
 function travel(back){let a=back?historyList:future;if(!a.length)return;(back?future:historyList).push(last);last=a.pop();doc=JSON.parse(last);render();persist()}
 function states(){undo.disabled=!historyList.length;redo.disabled=!future.length;el('hint').hidden=mode!='text'||pg.items.some(o=>o.type!='text'||o.html);for(let k of Object.keys(modes))modes[k].classList.toggle('on',k==mode);[...el('palette').children].forEach(b=>b.classList.toggle('chosen',b.dataset.color==ink));for(let k in formats)formats[k].classList.toggle('on',!!active&&document.queryCommandState(k))}
-function layout(){scale=innerWidth/1600;H=el('viewport').clientHeight/scale;paper.style.transform='scale('+scale+')';paper.style.height=H+'px';menu.hidden=true}
+function layout(){scale=innerWidth/1600;H=el('viewport').clientHeight/scale;zoomTransform();paper.style.height=H+'px';menu.hidden=true}
 onresize=layout
 function background(){let t=pg.theme,g=t==7?'#ffffff20':'#32588628',line='linear-gradient('+g+' 1px,transparent 1px)';paper.style.background=themes[t];if(t>=5){paper.style.backgroundImage=line+(t==6?'':','+line.replace('(','(90deg,'));paper.style.backgroundSize=t==6?'100% 100px':'50px 50px'}let stripes=[];for(let [axis,num] of [['right',pg.cols],['bottom',pg.rows]])for(let i=1;i<num;i++){let at=100*i/num;stripes.push('linear-gradient(to '+axis+',transparent calc('+at+'% - 1px),'+(light(t)?'#31524670':'#ffffff77')+' '+at+'%,transparent calc('+at+'% + 2px))')}
 if(stripes.length){let old=paper.style.backgroundImage,sz=paper.style.backgroundSize;paper.style.backgroundImage=stripes.join(',')+(old&&old!='none'?','+old:'');paper.style.backgroundSize=stripes.map(()=>'100% 100%').join(',')+(sz?','+sz:'')}
@@ -79,7 +79,7 @@ function writingArea(x=0,y=0){
 }
 function deselect(){el('deleteObj').hidden=true;if(sel){sel.classList.remove('selected');sel.querySelector('.handle')?.remove();sel=null}}
 el('deleteObj').onclick=()=>{if(sel)remove(sel)};function setMode(m){deselect();mode=m;for(let n of paper.children)if(n.o.type=='text')n.contentEditable=m=='text';paper.style.cursor=m=='text'?'text':m=='move'?'move':'crosshair';if(m!='text'){active=null;getSelection().removeAllRanges()}else if(matchMedia('(pointer:fine)').matches)field();states()}
-function point(e){return [(e.clientX-paper.getBoundingClientRect().left)/scale,(e.clientY-paper.getBoundingClientRect().top)/scale]}
+function point(e){return [(e.clientX-paper.getBoundingClientRect().left)/(scale*boardZoom),(e.clientY-paper.getBoundingClientRect().top)/(scale*boardZoom)]}
 paper.onpointerdown=e=>{
 if(e.button!==0||drag)return
 let n=e.target.closest('.obj'),[x,y]=point(e),resize=e.target.classList.contains('handle');if(mode=='shape'&&snap)[x,y]=snapPoint(x,y)
@@ -93,16 +93,16 @@ else if(mode=='erase'){if(n?.o.type=='path')remove(n);n=null}
 else if(mode=='cover')n=add({type:'cover',x,y,w:150,h:85})
 else if(mode=='shape'&&shape=='점'){add({type:'path',x,y,w:1,d:'M0 0l.1 .1',color:ink,width:Math.max(12,penWidth*2),opacity:1});commit();return}
 else n=add({type:'path',x,y,w:1,dash:mode=='shape'&&shape=='점선',d:'M0 0 l.1 .1',color:mode=='high'&&ink=='#ffffff'?colors[1]:ink,width:mode=='high'?penWidth*7:penWidth,opacity:mode=='high'?.42:1})
-drag={n,x,y,resize,orig:{...n?.o},id:e.pointerId};states()}
+drag={n,x,y,resize,orig:{...n?.o},id:e.pointerId,kind:shape=='ZoomIt'?(e.ctrlKey&&e.shiftKey?'화살표':e.ctrlKey?'사각형':zoomTab?'타원':e.shiftKey?'직선':'자유선'):shape};states()}
 paper.onpointermove=e=>{if(!drag||e.pointerId!=drag.id)return
 let {n,x,y,orig,resize}=drag,[a,b]=point(e);if(mode=='shape'&&snap)[a,b]=snapPoint(a,b);let u=Math.round(a-x),v=Math.round(b-y),o=n?.o;if(mode=='shape'&&e.shiftKey&&['직선','화살표','점선'].includes(shape)){let angle=Math.round(Math.atan2(v,u)/(Math.PI/4))*Math.PI/4,len=Math.hypot(u,v);u=Math.round(len*Math.cos(angle));v=Math.round(len*Math.sin(angle));if(snap){u=Math.round(u/50)*50;v=Math.round(v/50)*50}}
 if(mode=='erase'){let r=document.elementFromPoint(e.clientX,e.clientY)?.closest('.obj');if(r?.o.type=='path')remove(r);return}
 if(mode=='move'){if(resize){o.w=Math.max(40,orig.w+u);if(o.h)o.h=Math.max(30,orig.h+v)}else{o.x=clamp(orig.x+u,0,1570);o.y=clamp(orig.y+v,0,H-30)}pos(n,o)}
 else if(mode=='cover'){Object.assign(o,{x:Math.min(x,a),y:Math.min(y,b),w:Math.max(32,Math.abs(u)),h:Math.max(32,Math.abs(v))});pos(n,o)}
-else{if(mode!='shape')o.d+=' L'+u+' '+v
-else if(shape=='사각형')o.d='M0 0H'+u+'V'+v+'H0Z'
-else if(shape=='타원')o.d='M0 '+v/2+'a'+Math.abs(u/2)+' '+Math.abs(v/2)+' 0 1 0 '+u+' 0a'+Math.abs(u/2)+' '+Math.abs(v/2)+' 0 1 0 '+(-u)+' 0'
-else{o.d='M0 0L'+u+' '+v;if(shape=='화살표'){let t=Math.atan2(v,u);for(let d of [-.5,.5])o.d+='M'+u+' '+v+'l'+(-27*Math.cos(t+d))+' '+(-27*Math.sin(t+d))}}
+else{let kind=drag.kind;if(mode!='shape'||kind=='자유선')o.d+=' L'+u+' '+v
+else if(kind=='사각형')o.d='M0 0H'+u+'V'+v+'H0Z'
+else if(kind=='타원')o.d='M0 '+v/2+'a'+Math.abs(u/2)+' '+Math.abs(v/2)+' 0 1 0 '+u+' 0a'+Math.abs(u/2)+' '+Math.abs(v/2)+' 0 1 0 '+(-u)+' 0'
+else{o.d='M0 0L'+u+' '+v;if(kind=='화살표'){let t=Math.atan2(v,u);for(let d of [-.5,.5])o.d+='M'+u+' '+v+'l'+(-27*Math.cos(t+d))+' '+(-27*Math.sin(t+d))}}
 n.querySelector('path').setAttribute('d',o.d)}}
 paper.onlostpointercapture=e=>{if(!drag||drag.id!=e.pointerId)return;drag=null;commit()}
 function field(){if(mode!='text')setMode('text');return writingArea(active?.o.x,active?.o.y)}
@@ -123,14 +123,15 @@ btn(el('end'),'full','전체 화면',async()=>{try{if(document.fullscreenElement
 function focusMode(){document.body.classList.toggle('focus');layout()}
 el('exit').onclick=focusMode
 function clearPage(){if(confirm('현재 칠판을 비울까요?')){pg.items=[];render();commit()}}
-btn(el('end'),'more','더보기',b=>pop(b,'바로판서 · JUN LAB',[['집중 모드',focusMode],['화면 분할',()=>pop(b,'화면 분할',[['분할 해제',1,1],['좌우 2분할',2,1],['상하 2분할',1,2],['좌우 3분할',3,1],['4분할',2,2]].map(([name,c,r])=>[name,()=>{pg.items=pg.items.filter(o=>o.type!='text'||o.html);pg.cols=c;pg.rows=r;render();commit()}]))],['한 줄씩 공개',present],['분수 넣기',fraction],['글자 화면 맞춤',fit],['가리개 모두 열기',()=>covers(true)],['가리개 모두 닫기',()=>covers(false)],['현재 칠판 비우기',clearPage],['전체 판서 지우기',()=>{if(confirm('이 브라우저의 모든 판서와 실행 기록을 삭제할까요?')){doc={pages:[fresh()],i:0};last=JSON.stringify(doc);historyList=[];future=[];render();persist()}}],['사용법과 단축키',()=>alert("【기본 사용법】\n첫 줄부터 입력하고 Enter로 줄을 바꾸세요.\n상단에서 글자 크기와 줄 간격을 조절하세요.\n글자 일부를 선택해 색과 굵기를 바꿀 수 있습니다.\n선택 도구로 개체를 이동하거나 크기를 조절하세요.\n펜을 다시 누르면 굵기를 설정할 수 있습니다.\n가리개를 그린 뒤 글자 모드에서 눌러 공개하세요.\n타이머 직접 설정에서 분과 초를 입력하세요.\n\n【기본 단축키】\nEnter — 줄바꿈\nCtrl + Z — 실행 취소\nCtrl + Y / Ctrl + Shift + Z — 다시 실행\nCtrl + S — 편집 파일 저장(JSON)\nCtrl + V — 텍스트·이미지 붙여넣기\nAlt + Shift + E / Ctrl + ] — 글자 크기 5 증가\nAlt + Shift + R / Ctrl + [ — 글자 크기 5 감소\nAlt + Shift + Z / A — 줄 간격 5% 확대 / 축소\nAlt + Shift + B / I / U — 굵게 / 기울임 / 밑줄 (Ctrl + B / I / U도 가능)\nAlt + Shift + C — 글자 서식 지우기\nCtrl + Shift + L / C / R / M — 왼쪽 / 가운데 / 오른쪽 / 양쪽 정렬\nPage Up / Page Down — 이전 / 다음 페이지\nDelete — 선택한 개체 삭제\nEsc — 글자 모드 복귀·집중 모드 해제\n\n【한 줄씩 공개 모드】\nSpace / Enter / → — 다음 줄 공개\nEsc — 공개 모드 종료\n\n공용 컴퓨터에서는 수업 후 전체 판서를 지워 주세요.")]]))
+btn(el('end'),'more','더보기',b=>pop(b,'바로판서 · JUN LAB',[['집중 모드',focusMode],['화면 분할',()=>pop(b,'화면 분할',[['분할 해제',1,1],['좌우 2분할',2,1],['상하 2분할',1,2],['좌우 3분할',3,1],['4분할',2,2]].map(([name,c,r])=>[name,()=>{pg.items=pg.items.filter(o=>o.type!='text'||o.html);pg.cols=c;pg.rows=r;render();commit()}]))],['한 줄씩 공개',present],['분수 넣기',fraction],['글자 화면 맞춤',fit],['가리개 모두 열기',()=>covers(true)],['가리개 모두 닫기',()=>covers(false)],['현재 칠판 비우기',clearPage],['전체 판서 지우기',()=>{if(confirm('이 브라우저의 모든 판서와 실행 기록을 삭제할까요?')){doc={pages:[fresh()],i:0};last=JSON.stringify(doc);historyList=[];future=[];render();persist()}}],['사용법과 단축키',()=>alert("【기본 사용법】\n첫 줄부터 입력하고 Enter로 줄을 바꾸세요.\n상단에서 글자 크기와 줄 간격을 조절하세요.\n글자 일부를 선택해 색과 굵기를 바꿀 수 있습니다.\n선택 도구로 개체를 이동하거나 크기를 조절하세요.\n펜을 다시 누르면 굵기를 설정할 수 있습니다.\n가리개를 그린 뒤 글자 모드에서 눌러 공개하세요.\n타이머 직접 설정에서 분과 초를 입력하세요.\n\n【ZoomIt 도형 모드】\n도형 버튼 첫 클릭: ZoomIt 모드 / 다시 클릭: 도형·수학 메뉴\n드래그: 자유선 / Shift: 직선 / Ctrl: 사각형\nTab: 타원 / Ctrl + Shift: 화살표 (누른 채 드래그)\nR/G/B/Y/W/O: 빨강/초록/파랑/노랑/흰색/주황\nCtrl + 휠: 선 굵기 / 휠: 판서 확대·축소 / Esc: 종료 및 확대 초기화\n\n【기본 단축키】\nEnter — 줄바꿈\nCtrl + Z — 실행 취소\nCtrl + Y / Ctrl + Shift + Z — 다시 실행\nCtrl + S — 편집 파일 저장(JSON)\nCtrl + V — 텍스트·이미지 붙여넣기\nAlt + Shift + E / Ctrl + ] — 글자 크기 5 증가\nAlt + Shift + R / Ctrl + [ — 글자 크기 5 감소\nAlt + Shift + Z / A — 줄 간격 5% 확대 / 축소\nAlt + Shift + B / I / U — 굵게 / 기울임 / 밑줄 (Ctrl + B / I / U도 가능)\nAlt + Shift + C — 글자 서식 지우기\nCtrl + Shift + L / C / R / M — 왼쪽 / 가운데 / 오른쪽 / 양쪽 정렬\nPage Up / Page Down — 이전 / 다음 페이지\nDelete — 선택한 개체 삭제\nEsc — 글자 모드 복귀·집중 모드 해제\n\n【한 줄씩 공개 모드】\nSpace / Enter / → — 다음 줄 공개\nEsc — 공개 모드 종료\n\n공용 컴퓨터에서는 수업 후 전체 판서를 지워 주세요.")]]))
 function fraction(){let f=prompt('분자와 분모를 입력하세요','3/4')?.match(/^([0-9]+)\/([1-9][0-9]*)$/);if(!f)return;let n=field();document.execCommand('insertHTML',false,'<span class="frac"><span>'+f[1]+'</span><span>'+f[2]+'</span></span>&nbsp;');n.oninput()}
 let showing=false,parts=[],idx=0
 function present(){let n=active||paper.querySelector('.txt');if(!n||!n.innerText.trim())return tip('먼저 여러 줄로 내용을 입력하세요');parts=n.innerText.trim().split(/\n+/);idx=0;showing=true;el('slides').hidden=false;el('slides').style.background=themes[pg.theme];el('slides').style.color=light(pg.theme)?colors[7]:colors[0];el('lines').textContent='';advance()}
 function advance(){if(idx==parts.length){showing=false;el('slides').hidden=true;return}let d=document.createElement('div');d.textContent=parts[idx++];el('lines').append(d);d.scrollIntoView({block:'nearest'});el('advance').textContent=idx==parts.length?'마치기':'다음 줄  '+idx+' / '+parts.length}
 el('advance').onclick=advance;el('stop').onclick=()=>{showing=false;el('slides').hidden=true}
 function covers(v){pg.items.forEach(o=>{if(o.type=='cover')o.open=v});render();commit()}
-let snap=false;
+let snap=false,zoomTab=false,boardZoom=1,zoomX=0,zoomY=0;
+function zoomTransform(){paper.style.transform='translate('+zoomX+'px,'+zoomY+'px) scale('+(scale*boardZoom)+')'}
 function snapPoint(x,y){return snap?[Math.round(x/50)*50,Math.round(y/50)*50]:[x,y]}
 let modes={}
 for(let [k,l] of Object.entries({move:'선택',text:'글자',pen:'펜',high:'형광펜',erase:'지우개',shape:'도형',image:'이미지',cover:'가리개',bg:'배경'})){
@@ -138,7 +139,8 @@ if(k=='shape')nav.append(document.createElement('i'))
 modes[k]=btn(nav,k,l,b=>{
 if(k=='image')return el('photo').click()
 if(k=='bg')return pop(b,'칠판 배경',names.map((s,t)=>[(t==pg.theme?'✓ ':'')+s,()=>{if(light(pg.theme)!=light(t))for(let o of pg.items)if(o.color==colors[light(t)?0:7])o.color=colors[light(t)?7:0];pg.theme=t;render();commit()}]))
-if(k=='shape')return pop(b,'도형 그리기',[...['직선','화살표','사각형','타원'].map(s=>[s,()=>{snap=false;shape=s;setMode(k)}]),['격자 직선 (50px)',()=>{snap=true;shape='직선';setMode(k);tip('격자 교점에 맞춰 직선을 그립니다. Shift로 방향 고정')}],['좌표로 선분 입력',()=>coordinateLine(b)],['수학 도구',()=>mathMenu(b)]])
+if(k=='shape'&&mode!='shape'){snap=false;shape='ZoomIt';setMode(k);tip('드래그: 자유선 · Shift: 직선 · Ctrl: 사각형 · Tab: 타원 · Ctrl+Shift: 화살표');return}
+if(k=='shape')return pop(b,'도형 그리기',[['ZoomIt 자유 도형',()=>{snap=false;shape='ZoomIt';setMode(k)}],...['직선','화살표','사각형','타원'].map(s=>[s,()=>{snap=false;shape=s;setMode(k)}]),['격자 직선 (50px)',()=>{snap=true;shape='직선';setMode(k);tip('격자 교점에 맞춰 직선을 그립니다. Shift로 방향 고정')}],['좌표로 선분 입력',()=>coordinateLine(b)],['수학 도구',()=>mathMenu(b)]])
 if(k==mode&&['pen','high'].includes(k))return pop(b,'펜 굵기',[2,5,9,14].map(v=>[(penWidth==v?'✓ ':'')+v+' px',()=>penWidth=v]))
 if(k==mode&&k=='erase')return pop(b,'지우기',[['펜과 도형만 지우기',()=>{pg.items=pg.items.filter(o=>o.type!='path');render();commit()}],['현재 칠판 비우기',clearPage]])
 setMode(k);if(k=='erase')tip('필기와 도형을 지웁니다. 다른 항목은 선택 후 삭제하세요.');if(k=='cover')tip('드래그로 가린 뒤 글자 도구로 눌러 보세요')
@@ -179,8 +181,11 @@ function clean(html){let t=document.createElement('template');t.innerHTML=html;l
 function validate(d){if(!Array.isArray(d.pages)||!Number.isInteger(d.i)||!d.pages[d.i])throw Error();for(let p of d.pages){if(![1,2,3].includes(p.cols))p.cols=1;if(![1,2].includes(p.rows))p.rows=1;if(!Number.isInteger(p.theme)||!themes[p.theme]||!Array.isArray(p.items))throw Error();for(let o of p.items){if(!['image','path','cover','text'].includes(o.type)||![o.x,o.y,o.w].every(Number.isFinite))throw Error();if(o.type=='image'&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o.src))throw Error();if(o.type=='text'){o.html=clean(o.html);if(!Number.isFinite(o.size))throw Error()}if(o.type=='path'&&(!/^#[a-f0-9]{6}$/i.test(o.color)||!/^[MLHVZla0-9e., +\-]+$/.test(o.d)))throw Error()}}return d}
 el('file').onchange=async e=>{try{let d=validate(JSON.parse(await e.target.files[0].text()));doc=d;render();commit();tip('편집 파일을 열었습니다')}catch{tip('바로판서 편집 파일을 선택하세요')}e.target.value=''}
 el('save').onclick=e=>pop(e.currentTarget,'저장 및 불러오기',[['편집 파일 저장 (.json)',saveDoc],['편집 파일 열기',()=>el('file').click()],['현재 화면 저장 (.png)',png],['전체 인쇄 / PDF',printAll],['이 기기 자동 저장 '+(auto?'켜짐 ✓':'꺼짐'),()=>{try{auto=!auto;localStorage[key+'off']=auto?'0':'1';if(auto)persist();else localStorage.removeItem(key);tip(auto?'이 브라우저에 자동 저장합니다':'자동 저장을 끄고 저장본을 지웠습니다')}catch{tip('브라우저 저장 권한을 확인하세요')}}]])
+document.addEventListener('keyup',e=>{if(e.code=='Tab')zoomTab=false});window.addEventListener('blur',()=>zoomTab=false);
+paper.addEventListener('wheel',e=>{if(mode!='shape')return;e.preventDefault();if(e.ctrlKey){penWidth=clamp(penWidth+(e.deltaY<0?1:-1),1,40);tip('선 굵기 '+penWidth+'px');return}let old=boardZoom,next=clamp(old*(e.deltaY<0?1.15:1/1.15),1,4),r=paper.getBoundingClientRect();zoomX-=(e.clientX-r.left)*(next/old-1);zoomY-=(e.clientY-r.top)*(next/old-1);boardZoom=next;if(next===1)zoomX=zoomY=0;zoomTransform()},{passive:false});
 document.onkeydown=e=>{if(showing){e.preventDefault();if(e.key=='Escape')el('stop').click();else if([' ','Enter','ArrowRight'].includes(e.key))advance();return}if(e.isComposing||composing||e.target.matches('input,select'))return
-let k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey
+let k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
+if(mode=='shape'){if(e.code=='Tab'){e.preventDefault();zoomTab=true;return}let zc={r:'#ff4444',g:'#65d96e',b:'#56bfff',y:'#ffdb63',w:'#ffffff',o:'#ff9f43'};if(!ctrl&&!e.altKey&&!e.shiftKey&&zc[k]){e.preventDefault();tint(zc[k]);return}if(k=='escape'){boardZoom=1;zoomX=zoomY=0;zoomTransform();zoomTab=false}}
 if(ctrl&&['z','y','s'].includes(k)){e.preventDefault();if(k=='s')saveDoc();else travel(k=='z'&&!e.shiftKey);return}
 if(k=='escape'){menu.hidden=true;if(document.body.classList.contains('focus'))focusMode();setMode('text');return}
 if(k=='delete'&&sel){remove(sel);return}
