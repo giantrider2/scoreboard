@@ -73,7 +73,7 @@ function pop(b,title,list){menu.style.maxHeight='75vh';menu.style.overflowY='aut
 function place(b){let r=b.getBoundingClientRect();menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,r.left+r.width/2-menu.offsetWidth/2))+'px';menu.style.top=Math.max(4,Math.min(innerHeight-menu.offsetHeight-8,r.top>innerHeight/2?r.top-menu.offsetHeight-10:r.bottom+9))+'px'}
 document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.hidden=true},true)
 const colors=['#ffffff','#ffdc55','#ff8580','#86e997','#70c8ff','#c4a0ff','#ff9eca','#202e32'],themes=['#124b41','#182123','#172f49','#ffffff','#fff7dc','#ffffff','#ffffff','#124b41','#124b41','#ffffff','#ffffff','#ffffff','#fffdf5','#ffffff','#124b41','#ffffff','#124b41'],names=['녹색 칠판','블랙','네이비','화이트','크림','모눈종이','줄노트','녹색 모눈','녹색 줄노트','한글 쓰기','영어 4선지','음악 오선지','원고지','수학 모눈','녹색 수학 모눈','점 모눈','녹색 점 모눈']
-let fresh=(theme=8)=>({theme,items:[]}),doc={pages:[fresh()],i:0},pg,scale,H,mode='text',ink=colors[0],active,sel,drag,historyList=[],future=[],last='',auto=true,penWidth=5,shape='직선',composing=false,dirty=false
+let fresh=(theme=0)=>({theme,items:[]}),doc={pages:[fresh()],i:0},pg,scale,H,mode='text',ink=colors[0],active,sel,drag,historyList=[],future=[],last='',auto=true,penWidth=5,shape='직선',composing=false,dirty=false
 const key='junlab.baropan.1',light=t=>[3,4,5,6,9,10,11,12,13,15].includes(t),clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 try{auto=localStorage[key+'off']!='1';if(auto&&localStorage[key])doc=JSON.parse(localStorage[key])}catch{}
 function persist(){if(auto)try{localStorage[key]=last}catch{tip('자동 저장 공간이 부족합니다. 편집 파일로 저장하세요.')}}
@@ -460,7 +460,7 @@ function reorderPage(d,b){let i=doc.i,j=i+d;if(j<0||j>=doc.pages.length)return;[
 function lessonTemplates(b){pop(b,'수업 템플릿',[['빈 녹색 줄노트',()=>newTemplate(8,'새 수업')],['수학 모눈',()=>newTemplate(13,'수학')],['영어 4선지',()=>newTemplate(10,'영어')],['음악 오선지',()=>newTemplate(11,'음악')],['한글 쓰기',()=>newTemplate(9,'국어')]])}
 function newTemplate(t,title){let p=fresh(t);p.title=title;doc.pages.splice(doc.i+1,0,p);go(doc.i+1)}
 let prev=btn(el('pages'),'prev','이전 판서',()=>go(doc.i-1)),count=btn(el('pages'),'','페이지',pageManager),next=btn(el('pages'),'next','다음 판서',()=>go(doc.i+1))
-count.id='count';el('pages').append(document.createElement('i'));btn(el('pages'),'add','새 판서',()=>{doc.pages.splice(doc.i+1,0,fresh(pg.theme));go(doc.i+1)})
+count.id='count';el('pages').append(document.createElement('i'));btn(el('pages'),'add','새 판서',()=>{doc.pages.splice(doc.i+1,0,fresh());go(doc.i+1)})
 function picture(file){if(!file)return;let im=new Image,url=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(url);let c=document.createElement('canvas'),r=Math.min(1,1600/im.width,1600/im.height);c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);let w=Math.min(1100,H*.65*c.width/c.height);add({type:'image',src:c.toDataURL('image/png'),x:edge,y:40,w});setMode('move');commit()};im.onerror=()=>tip('이미지를 열 수 없습니다');im.src=url}
 el('photo').onchange=e=>{picture(e.target.files[0]);e.target.value=''}
 document.onpaste=e=>{if(e.target.matches('input,textarea'))return;e.preventDefault();let f=e.clipboardData.files[0];if(f)return picture(f);field();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
