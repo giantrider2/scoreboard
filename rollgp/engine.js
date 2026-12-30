@@ -81,7 +81,7 @@ function guide(p,track,map,t,dt){
 }
 
 const profiles=[
- [[530,30,970],[820,30,970],[1120,535,970],[1270,535,970],[1490,30,970],[1610,30,970],[1960,30,419],[2130,30,419],[2370,30,970],[2510,30,970],[2850,565,970],[3040,565,970],[3320,30,970],[3640,30,970],[3890,245,755],[4020,30,970]],
+ [[470,30,970],[1390,30,970],[1760,196,804],[2060,30,970],[2420,30,970],[2750,30,724],[2960,30,724],[3290,30,970],[3520,30,970],[3810,210,790],[4030,30,970]],
  [[490,30,970],[945,47,610],[1510,397,943],[2000,40,960],[2520,30,970],[2940,286,970],[3430,30,528],[3890,124,961],[4210,30,970]],
  [[470,30,970],[790,194,900],[1060,74,743],[1320,324,921],[1500,175,970],[1660,30,865],[1910,117,970],[2230,30,857],[2530,131,875],[2830,30,705],[3120,212,970],[3350,206,867],[3580,30,680],[3860,30,970]],
  [],[]
@@ -185,17 +185,43 @@ function expedition(m,add){
 }
 // The same moving segments drive canvas art and ball contacts.
 const trials=['역전 게이트','위성 휠','점프 피스톤','쌍추 망치','이동식 틈새','맞물림 회전날','핀볼 범퍼','소용돌이 대포','양쪽 플리퍼','회전 바구니']
+function finishMouths(map,t){
+ const wave=Math.sin(t*1.35)
+ let openings
+ switch(map){
+ case 0: openings=[[500,148]];break
+ case 1: openings=[[265+64*wave,192],[735-64*wave,192]];break
+ case 2: openings=[[203,210],[782,126]];break
+ case 3: openings=[[500+252*wave,236]];break
+ case 4: openings=[[170,128],[500,162],[830,128]];break
+ case 5: openings=[[255,222+94*wave],[745,222-94*wave]];break
+ case 6: openings=[[500,356+194*wave]];break
+ }
+ return openings.map(([x,w])=>({x,w,left:x-w/2,right:x+w/2}))
+}
+function exitFloor(r,p){
+ const s=r.outlet.slots.reduce((a,b)=>Math.abs(p.x-a.x)<Math.abs(p.x-b.x)?a:b)
+ const dx=s.x-p.x,gap=Math.abs(dx)-s.w/2+R
+ if(gap<=0){if(p.v>=0)p.v=Math.max(p.v,200);return}
+ const floor=r.height-10-Math.min(40,gap*.18)
+ if(p.y<floor)return
+ p.y=floor
+ if(p.v>=0){
+  p.v=0
+  p.u+=.26*(Math.sign(dx)*Math.min(390,175+gap*1.4)-p.u)
+ }
+}
 function finishTrack(r,t){
  const track=outlet(r.map,t)
  if(!r.trial)return track
  if(r.map===2){track.rails.splice(0,2);track.rails.at(-1)[0][1]=4440}
  for(const line of track.rails)for(const pt of line)
    pt[1]=r.height-402-(r.height-pt[1])*.46
- track.slots=[{left:20,right:980,w:960,x:500}]
+ track.slots=finishMouths(r.map,t)
  track.inlet=true;track.bottom=r.height-335
  return track
 }
-function finalY(r){return r.height-[43,192,142,166,130,193,172,134,182,173][r.trial]}
+function finalY(r){return r.height-(r.trial?71:0)-[43,192,142,166,130,193,172,134,182,173][r.trial]}
 function machinery(r,t,dt){
  const y=finalY(r),a=r.seed,tau=PI*2,prev=r.parts
  let parts=[],phase=a+t*2.4
@@ -354,17 +380,23 @@ function course(race){
  }
  if(m>=5)return expedition(m,add)
  if(!m){
-  for(let x of [210,500,790])add('gear',x,545,66,0,x===500?-1.6:1.6)
-  for(let [x,y,dir] of [[386,804,1],[615,1580,-1],[372,2470,1]])add('belt',x,y,24,327,0,dir*.115).dir=dir
-  add('gear',769,1165,88,0,1.55)
-  add('swing',520,1355,69,0,2)
-  add('swing',200,2020,65,0,2.35)
-  add('gear',530,2220,72,0,-1.2)
-  rotor(766,2900,125)
-  add('swing',345,3260,61,0,2)
-  add('bucket',525,3515,17,222).tilt=0
-  add('gear',100,3610,72,0,-1.8);add('gear',925,3610,72,0,1.8)
-  switchGate(500,3860,221)
+  const phase=race.seed
+  add('gear',500,594,102,0,2.2,phase)
+  add('spine',500,1040,23,346,0,PI/2)
+  for(let side of [-1,1]){
+   const x=500+side*241
+   add('press',x,875,22,101,2.5,phase+(side<0?PI:0)).side=side
+   add('gear',x,1160,72,0,-side*2.6)
+   add('belt',x,1410,20,141,0,-side*.21).dir=-side
+  }
+  add('seesaw',500,1750,18,171)
+  add('arm',500,2120,17,217,1.65,phase)
+  for(let x of [160,840])add('gear',x,2260,62,0,x<500?2:-2)
+  add('belt',588,2510,22,225,0,-.18).dir=-1
+  add('press',375,2840,26,154,2.12,phase).side=1
+  add('belt',314,3110,21,214,0,.19).dir=1
+  for(let x of [264,736])add('bucket',x,3430,19,155)
+  switchGate(500,3820,260)
  }else if(m===1){
   for(let i=0;i<6;i++){
    let y=598+i*176,[l,h]=edges(1,y)
@@ -444,7 +476,7 @@ constructor(names,map,trial=Math.floor(rand()*trials.length)){
  const a=rand()*PI
  if(map>=5)return
  if(map===0){
-  gate('arm',500,4070,18,174,1.35,a)
+  gate('arm',500,4100,18,195,2.05,a)
   for(let x of [115,885])gate('gear',x,4080,77,0,-1.5,a)
  }else if(map===1){
   for(let i=0;i<4;i++)gate('tentacle',140+240*i,4090,17,97,1.85,a+i*1.6)
@@ -466,6 +498,7 @@ step(dt){
  if(['seesaw','hatch','bucket'].includes(o.kind))actuate(o,t,dt)
  else o.a=o.kind==='candy'?1.15*Math.sin(b):o.kind==='tentacle'?Math.sin(b)*1.3:b
  let x=o.x,y=o.y
+ if(o.kind==='press'){y+=99*Math.sin(b);x+=o.side*48*Math.cos(b);o.a=0}
  if(o.kind==='lantern'){x+=72*Math.sin(b);y+=22*Math.cos(2*b)}
  if(o.kind==='swing'){x+=82*Math.sin(b);y+=35*Math.cos(2*b)}
  if(o.kind==='rock'){x+=136*Math.sin(b);y+=83*Math.cos(b)}
@@ -476,6 +509,7 @@ step(dt){
  o.dx=t===dt?0:(x-o.X)/dt;o.dy=t===dt?0:(y-o.Y)/dt;o.X=x;o.Y=y
  }
  if(this.map===3&&ps.some(p=>p.y>4280))this.outlet=finishTrack(this,t)
+ else if(this.trial&&ps.some(p=>p.y>this.height-1500))this.outlet.slots=finishMouths(this.map,t)
  if(this.trial){if(ps.some(p=>!p.rank&&p.y>this.height-1550))machinery(this,t,dt)}else endTrial(this,t)
  let arrivals=[]
  for(let p of ps){
@@ -523,12 +557,13 @@ step(dt){
  if(k==='bucket'||k==='hatch')o.load++
  if(k==='medusa'&&(!p.sting||t-p.sting>1.2)){p.sting=t;p.hit=t;p.v=0;p.u=0}
  nx/=D;ny/=D;p.x+=nx*(r-D);p.y+=ny*(r-D)
- let rate=k==="candy"?1.15*o.omega*Math.cos(o.phase+t*o.omega):k==="tentacle"?1.3*o.omega*Math.cos(o.phase+t*o.omega):o.omega;let u=p.u-o.dx+rate*(ay+ny*o.r),v=p.v-o.dy-rate*(ax+nx*o.r),vn=u*nx+v*ny
+ let rate=k==="press"?0:k==="candy"?1.15*o.omega*Math.cos(o.phase+t*o.omega):k==="tentacle"?1.3*o.omega*Math.cos(o.phase+t*o.omega):o.omega;let u=p.u-o.dx+rate*(ay+ny*o.r),v=p.v-o.dy-rate*(ax+nx*o.r),vn=u*nx+v*ny
  if(vn<0){
  let e=['belt','seesaw','bucket','bridge','hatch'].includes(k)?.08:k==="jelly"?.79:['jelly','shell','bubble'].includes(k)?.73:.54
  let f=(u*ny-v*nx)*.19
  p.u-=(1+e)*vn*nx+f*ny;p.v-=(1+e)*vn*ny-f*nx
- if(k==='crystal')p.u+=Math.sign(nx||1)*76; if(k==='ice')p.u+=Math.sign(o.a)*75
+ if(k==='crystal')p.u+=Math.sign(nx||1)*76; if(k==='press'&&ny<-.55&&o.dy<-65&&t>(p.pressUntil||0)){p.v=-385;p.u=310*Math.sign(nx||o.side);p.pressUntil=t+1.8;p.hit=t;p.impact=420}
+ if(k==='ice')p.u+=Math.sign(o.a)*75
  if(k==='belt')p.u+=.35*(o.dir*335-p.u)
  if(vn<-155){p.hit=t;p.impact=-vn;p.material=k}
  }break
@@ -546,6 +581,7 @@ step(dt){
  contain(this,p)
  if(p.y>this.height-720){guide(p,this.outlet,this.map,t,dt);if(!this.trial)lastBarrier(this,p,t)}
  if(p.x<55||p.x>945){p.x=cl(p.x,55,945);p.u=(p.x===55?1:-1)*(Math.abs(p.u)*.7+50)}
+ if(this.trial&&p.y>this.height-65)exitFloor(this,p)
  if(p.y<40){p.y=40;p.v=Math.abs(p.v)}
  p.u=cl(p.u,-440,440);p.v=cl(p.v,p.kickTime&&t-p.kickTime<.36?-580:-390,this.map===5?288:this.map===6?282:355)
  if(p.y>p.best+35){p.best=p.y;p.last=t;p.help=0}
@@ -560,3 +596,4 @@ step(dt){
  for(let p of arrivals.sort((a,b)=>a.time-b.time)){this.done.push(p);p.rank=this.done.length}
 }
 }
+

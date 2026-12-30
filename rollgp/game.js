@@ -161,11 +161,30 @@ function passage(mini){
    for(let [x,y] of [pts[0],pts.at(-1)])dot(x,y,10,theme[3],ink)
   }
  }
+ if(race.trial){
+  let start=25
+  for(let i=0;i<=slots.length;i++){
+   const end=slots[i]?.left??975
+   const pts=[]
+   for(let j=0;j<=32;j++){
+    let x=start+(end-start)*j/32
+    let d=Math.min(i?x-start:Infinity,i<slots.length?end-x:Infinity)
+    pts.push([x,H+11-Math.min(40,d*.18)])
+   }
+   c.beginPath();c.moveTo(start,H+90)
+   for(let [x,y] of pts)c.lineTo(x,y)
+   c.lineTo(end,H+90);c.closePath();paint(ink)
+   strokePath(pts,theme[2],12);strokePath(pts,'#ffffffaa',4)
+   if(i)dot(start,H+11,9,theme[3],ink,3)
+   if(i<slots.length)dot(end,H+11,9,theme[3],ink,3)
+   start=slots[i]?.right
+  }
+ }
  for(let s of slots){
   let w=s.w-22
   box(s.left+11,H-20,w,95,9,ink)
-  if(m===3&&!race.trial){dot(s.x,H,w*.59,'#8144ff77','#6ffbff',7,31);dot(s.x,H,w*.47,'#100e56','#d5a3ff',4,17)}
-  else for(let n=race.trial?48:8,i=0;i<n;i++)for(let j=0;j<2;j++)box(s.x-w/2+i*w/n,H-12+j*12,w/n+.5,12,0,(i+j)%2?'white':ink)
+  if(m===3){dot(s.x,H,w*.59,'#8144ff77','#6ffbff',7,31);dot(s.x,H,w*.47,'#100e56','#d5a3ff',4,17)}
+  else for(let n=Math.max(6,2*Math.round(w/34)),i=0;i<n;i++)for(let j=0;j<2;j++)box(s.x-w/2+i*w/n,H-12+j*12,w/n+.5,12,0,(i+j)%2?'white':ink)
   if(!mini){
    txt('FINISH',s.x,H+45,21,'white',w-4)
    if(race.trial)continue
@@ -209,7 +228,20 @@ function walls(track,mini=false){
 }
 function device(o,t){
  let {r,l,kind:k}=o,a=theme[2],b=theme[3]
- if(k==='crystal'){
+ if(k==='press'){
+  const x=o.x-o.X,y=o.y-o.Y-157,lit=o.dy< -65
+  strokePath([[x,y],[0,0]],ink,30)
+  strokePath([[x,y],[0,0]],'#8297a3',20)
+  strokePath([[x-4,y],[-4,0]],'#e4f7ff',5)
+  dot(x,y,22,'#293748',ink,4);dot(x,y,13,lit?'#ff6047':'#7affcf',ink,3)
+  box(-l-r,-r,2*(l+r),2*r,r,'#142639',ink,4)
+  box(-l-r+4,-r+3,2*(l+r)-8,2*r-9,r-4,lit?'#ff7a32':'#ffc744')
+  for(let h=-l+25;h<l-12;h+=31)strokePath([[h-9,r-10],[h+4,-r+8]],ink,10)
+  for(let h of [-l,l])dot(h,-2,8,'#d4ecff',ink,4)
+ }else if(k==='spine'){
+  box(-r,-l-r,2*r,2*(l+r),r,'#273b4d',ink,5)
+  for(let h=-l;h<=l;h+=36){dot(0,h,13,'#748693',ink,3);dot(0,h,6,'#ffd463')}
+ }else if(k==='crystal'){
   c.rotate(o.a);c.beginPath()
   for(let i=0;i<12;i++){let d=i%2?r*.78:r;c.lineTo(d*Math.cos(i*PI/6),d*Math.sin(i*PI/6))}
   c.closePath();paint('#67e1ff','#eaffff',4)
@@ -645,7 +677,7 @@ maps.forEach((name,i)=>{
  button.innerHTML='<span class="art"><canvas width="150" height="768"></canvas><span class="no"></span></span><strong></strong><small></small>'
  button.querySelector('.art').style.backgroundImage='linear-gradient(0deg,#04112455,transparent),url(scene'+(i>=5?i+1:i)+'.webp)'
  button.querySelector('strong').textContent=name
- button.querySelector('small').textContent=['컨베이어 · 약 29초','소용돌이 · 약 29초','붕괴 발판 · 약 29초','행성 궤도 · 약 29초','핀볼 · 약 29초','장거리 · 약 58초','장거리 · 약 58초'][i]
+ button.querySelector('small').textContent=['교차 프레스 · 약 29초','소용돌이 · 약 29초','붕괴 발판 · 약 29초','행성 궤도 · 약 29초','핀볼 · 약 29초','장거리 · 약 58초','장거리 · 약 58초'][i]
  c=button.querySelector('canvas').getContext('2d');c.scale(.15,768/(preview.height+100));smallTrack(preview,true);c=old
  button.onclick=()=>pick(i)
  $('cards').append(button)
@@ -662,3 +694,4 @@ $('applyTrack').onclick=()=>{
 }
 
 init();requestAnimationFrame(frame);trackMenu()
+
