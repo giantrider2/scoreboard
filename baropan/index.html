@@ -64,9 +64,28 @@ footer nav i{flex:none;height:21px;margin:0 2px}
 #menu .objectMenuTitle{color:#096951;margin:4px 8px 6px}
 #menu .objectMenuTitle~button{height:clamp(28px,4.9dvh,36px);font-size:14px}
 #menu .objectMenuTitle~button:last-child{color:#b63434;border-top:1px solid #eee}
+ 
+header{display:none!important}
+#viewport{inset:0}
+footer{bottom:8px;left:4px;right:4px}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:2px;padding:3px 5px;border-radius:11px;overflow:visible}
+footer nav button,footer nav #pages button{height:30px;min-width:28px;padding:0 5px;font-size:11px;gap:3px;border-radius:6px}
+footer nav svg{width:17px;height:17px}
+footer nav i{height:18px;margin:0 2px}
+footer nav #actions,footer nav #end{gap:0}
+footer nav #save{padding:0 7px}
+#formatPanel{position:fixed;bottom:50px;left:50%;transform:translateX(-50%);z-index:7;background:white;border-radius:12px;box-shadow:0 4px 20px #001e2240;padding:7px;max-width:calc(100vw - 12px)}
+#formatPanel #controls{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:auto;padding:0;overflow:visible}
+#formatPanel button{height:30px}
+#formatPanel #palette button{height:22px;width:22px}
+#formatPanel #sizebar,#formatPanel select{height:32px}
+#formatPanel #sizebar button{height:30px}
+#formatPanel #size{height:28px}
+#formatPanel #palette{flex-wrap:wrap}
+#deleteObj{top:auto!important;bottom:65px;right:12px!important}
+@media(max-width:720px){footer nav{max-width:100%;row-gap:2px}#formatPanel{bottom:90px}}
 </style>
-<header><div id="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#08795e"/><path d="M8 24l2-7L22 6q2-2 4 0l2 2q2 2 0 4L16 23z" fill="white"/><path d="M19 9l6 6M10 17l6 6" stroke="#08795e" stroke-width="2"/><path d="M17 28h10" stroke="#ffda6f" stroke-width="3" stroke-linecap="round"/></svg><span>준랩판서</span></div>
-<div id="controls"><select id="font" aria-label="글꼴"><option value="sans-serif">고딕체</option><option value="serif">명조체</option><option value="Gungsuh,serif">궁서체</option><option value="monospace">고정폭</option></select><div id="sizebar" class="group"><button id="minus" title="축소">−</button><input type=number min=20 max=250 id=size value=70 aria-label="글자 크기"><button id="plus" title="확대">＋</button></div><select id="spacing" aria-label="줄 간격" title="줄 간격"><option value="1">줄 1.0</option><option value="1.15">줄 1.15</option><option value="1.35" selected>줄 1.35</option><option value="1.5">줄 1.5</option><option value="1.75">줄 1.75</option><option value="2">줄 2.0</option></select><i></i><div id="styles" class="group"></div><i></i><div id="palette" class="group"></div><input type=color id=custom hidden></div>
+<header><div id="controls"><select id="font" aria-label="글꼴"><option value="sans-serif">고딕체</option><option value="serif">명조체</option><option value="Gungsuh,serif">궁서체</option><option value="monospace">고정폭</option></select><div id="sizebar" class="group"><button id="minus" title="축소">−</button><input type=number min=20 max=250 id=size value=70 aria-label="글자 크기"><button id="plus" title="확대">＋</button></div><select id="spacing" aria-label="줄 간격" title="줄 간격"><option value="1">줄 1.0</option><option value="1.15">줄 1.15</option><option value="1.35" selected>줄 1.35</option><option value="1.5">줄 1.5</option><option value="1.75">줄 1.75</option><option value="2">줄 2.0</option></select><i></i><div id="styles" class="group"></div><i></i><div id="palette" class="group"></div><input type=color id=custom hidden></div>
 <div id="actions" class="group"></div><button id="save"></button><div id="clearTop" class="group"><button id="clearCurrentTop" title="현재 칠판 비우기">현재 칠판 비우기</button><button id="clearAllTop" title="전체 칠판 비우기">전체 칠판 비우기</button></div><div class="group" id="end"></div></header>
 <div id="viewport"><div id="paper"></div><div id="texture"></div>
 <div id="hint" hidden></div></div>
@@ -266,7 +285,7 @@ function lessonLibrary(b){let lib=readPref('lessonLibrary',[]);pop(b,'수업 자
 function clearAll(){if(confirm('모든 칠판과 실행 기록을 삭제할까요? 이 작업은 되돌릴 수 없습니다.')){doc={pages:[fresh()],i:0};last=JSON.stringify(doc);historyList=[];future=[];render();persist()}}
 el('clearCurrentTop').onclick=clearPage;el('clearAllTop').onclick=clearAll;
 function clearPage(){if(confirm('현재 칠판을 비울까요?')){pg.items=[];render();commit()}}
-btn(el('end'),'more','더보기',b=>pop(b,'준랩판서 · JUN LAB',[['수업 자료 보관함',()=>lessonLibrary(b)],['집중 모드',focusMode],['화면 분할',()=>pop(b,'화면 분할',[['분할 해제',1,1],['좌우 2분할',2,1],['상하 2분할',1,2],['좌우 3분할',3,1],['4분할',2,2]].map(([name,c,r])=>[name,()=>{pg.items=pg.items.filter(o=>o.type!='text'||o.html);pg.cols=c;pg.rows=r;render();commit()}]))],['한 줄씩 공개',present],['분수 넣기',fraction],['글자 화면 맞춤',fit],['현재 칠판 비우기',clearPage],['전체 판서 지우기',clearAll],['사용법과 단축키',()=>alert("【기본 사용법】\n첫 줄부터 입력하고 Enter로 줄을 바꾸세요.\n상단에서 글자 크기와 줄 간격을 조절하세요.\n글자 일부를 선택해 색과 굵기를 바꿀 수 있습니다.\n선택 도구로 개체를 이동하거나 크기를 조절하세요.\n펜을 다시 누르면 굵기를 설정할 수 있습니다.\n타이머 직접 설정에서 분과 초를 입력하세요.\n\n【ZoomIt 도형 모드】\n수학 버튼: 수학 도구 목록 / ZoomIt 자유 도형 선택: 단축키 그리기\n드래그: 자유선 / Shift: 직선 / Ctrl: 사각형\nTab: 타원 / Ctrl + Shift: 화살표 (클릭 지점이 화살촉) / Tab + Shift 또는 Ctrl + Shift + Tab: 정원 / Ctrl + Alt: 정사각형\nR/G/B/Y/W/O: 빨강/초록/파랑/노랑/흰색/주황\nCtrl + 휠: 선 굵기 / 휠: 판서 확대·축소 / Esc: 종료 및 확대 초기화\n\n【기본 단축키】\nEnter — 줄바꿈\nCtrl + Z — 실행 취소\nCtrl + Y / Ctrl + Shift + Z — 다시 실행\nCtrl + S — 편집 파일 저장(JSON)\nCtrl + V — 텍스트·이미지 붙여넣기\nAlt + Shift + E / Ctrl + ] — 글자 크기 5 증가\nAlt + Shift + R / Ctrl + [ — 글자 크기 5 감소\nAlt + Shift + Z / A — 줄 간격 5% 확대 / 축소\nAlt + Shift + B / I / U — 굵게 / 기울임 / 밑줄 (Ctrl + B / I / U도 가능)\nAlt + Shift + C — 글자 서식 지우기\nCtrl + Shift + L / C / R / M — 왼쪽 / 가운데 / 오른쪽 / 양쪽 정렬\nPage Up / Page Down — 이전 / 다음 페이지\nDelete — 선택한 개체 삭제\nEsc — 글자 모드 복귀·집중 모드 해제\n\n【한 줄씩 공개 모드】\nSpace / Enter / → — 다음 줄 공개\nEsc — 공개 모드 종료\n\n공용 컴퓨터에서는 수업 후 전체 판서를 지워 주세요.")]]))
+btn(el('end'),'more','더보기',b=>pop(b,'더보기',[['수업 자료 보관함',()=>lessonLibrary(b)],['집중 모드',focusMode],['화면 분할',()=>pop(b,'화면 분할',[['분할 해제',1,1],['좌우 2분할',2,1],['상하 2분할',1,2],['좌우 3분할',3,1],['4분할',2,2]].map(([name,c,r])=>[name,()=>{pg.items=pg.items.filter(o=>o.type!='text'||o.html);pg.cols=c;pg.rows=r;render();commit()}]))],['한 줄씩 공개',present],['분수 넣기',fraction],['글자 화면 맞춤',fit],['현재 칠판 비우기',clearPage],['전체 판서 지우기',clearAll],['사용법과 단축키',()=>alert("【기본 사용법】\n첫 줄부터 입력하고 Enter로 줄을 바꾸세요.\n하단 글자 서식에서 글자 크기와 줄 간격을 조절하세요.\n글자 일부를 선택해 색과 굵기를 바꿀 수 있습니다.\n선택 도구로 개체를 이동하거나 크기를 조절하세요.\n펜을 다시 누르면 굵기를 설정할 수 있습니다.\n타이머 직접 설정에서 분과 초를 입력하세요.\n\n【ZoomIt 도형 모드】\n수학 버튼: 수학 도구 목록 / ZoomIt 자유 도형 선택: 단축키 그리기\n드래그: 자유선 / Shift: 직선 / Ctrl: 사각형\nTab: 타원 / Ctrl + Shift: 화살표 (클릭 지점이 화살촉) / Tab + Shift 또는 Ctrl + Shift + Tab: 정원 / Ctrl + Alt: 정사각형\nR/G/B/Y/W/O: 빨강/초록/파랑/노랑/흰색/주황\nCtrl + 휠: 선 굵기 / 휠: 판서 확대·축소 / Esc: 종료 및 확대 초기화\n\n【기본 단축키】\nEnter — 줄바꿈\nCtrl + Z — 실행 취소\nCtrl + Y / Ctrl + Shift + Z — 다시 실행\nCtrl + S — 편집 파일 저장(JSON)\nCtrl + V — 텍스트·이미지 붙여넣기\nAlt + Shift + E / Ctrl + ] — 글자 크기 5 증가\nAlt + Shift + R / Ctrl + [ — 글자 크기 5 감소\nAlt + Shift + Z / A — 줄 간격 5% 확대 / 축소\nAlt + Shift + B / I / U — 굵게 / 기울임 / 밑줄 (Ctrl + B / I / U도 가능)\nAlt + Shift + C — 글자 서식 지우기\nCtrl + Shift + L / C / R / M — 왼쪽 / 가운데 / 오른쪽 / 양쪽 정렬\nPage Up / Page Down — 이전 / 다음 페이지\nDelete — 선택한 개체 삭제\nEsc — 글자 모드 복귀·집중 모드 해제\n\n【한 줄씩 공개 모드】\nSpace / Enter / → — 다음 줄 공개\nEsc — 공개 모드 종료\n\n공용 컴퓨터에서는 수업 후 전체 판서를 지워 주세요.")]]))
 function fraction(){let f=prompt('분자와 분모를 입력하세요','3/4')?.match(/^([0-9]+)\/([1-9][0-9]*)$/);if(!f)return;let n=field();document.execCommand('insertHTML',false,'<span class="frac"><span>'+f[1]+'</span><span>'+f[2]+'</span></span>&nbsp;');n.oninput()}
 let showing=false,parts=[],idx=0
 function present(){let n=active||paper.querySelector('.txt');if(!n||!n.innerText.trim())return tip('먼저 여러 줄로 내용을 입력하세요');parts=n.innerText.trim().split(/\n+/);idx=0;showing=true;el('slides').hidden=false;el('slides').style.background=themes[pg.theme];el('slides').style.color=light(pg.theme)?colors[7]:colors[0];el('lines').textContent='';advance()}
@@ -519,6 +538,12 @@ if(ctrl&&e.shiftKey&&!e.altKey&&['KeyL','KeyC','KeyR','KeyM'].includes(c)){e.pre
 if(mode=='text'&&e.key=='Enter'&&e.target===document.body){e.preventDefault();field();document.execCommand('insertParagraph');return}
 if(!ctrl&&!e.altKey&&mode=='text'&&!e.target.isContentEditable&&(e.key.length==1||e.key=='Process'))field()}
 document.onselectionchange=()=>{if(active)states()}
+const formatPanel=document.createElement('div');formatPanel.id='formatPanel';formatPanel.hidden=true;document.body.append(formatPanel);formatPanel.append(el('controls'));
+let formatButton=btn(nav,'align','글자 서식',()=>{formatPanel.hidden=!formatPanel.hidden;menu.hidden=true},true);
+document.addEventListener('pointerdown',e=>{if(!formatPanel.contains(e.target)&&!formatButton.contains(e.target))formatPanel.hidden=true},true);
+nav.append(document.createElement('i'),el('actions'),el('save'),el('end'));
+btn(nav,'trash','선택 삭제',()=>multiDelete()).id='bottomDelete';
+const deleteControl=el('deleteObj');nav.append(deleteControl);el('bottomDelete').remove();deleteControl.className='';deleteControl.style.cssText='';deleteControl.innerHTML=icon('trash');deleteControl.title='선택 삭제';
 last=JSON.stringify(doc);render()
 </script>
 <style>
