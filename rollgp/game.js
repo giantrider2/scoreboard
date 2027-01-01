@@ -484,20 +484,25 @@ function controls(){
 }
 
 let liveCommentary,liveUntil=0;
-const commentaryEnabled=$('commentaryEnabled');
-try{if(commentaryEnabled)commentaryEnabled.checked=localStorage.rollCommentary!=='off'}catch{}
-function clearCommentary(){const box=$('liveCommentary');if(!box)return;box.hidden=true;box.classList.remove('show','important');$('commentaryText').replaceChildren();liveUntil=0}
-if(commentaryEnabled)commentaryEnabled.onchange=()=>{try{localStorage.rollCommentary=commentaryEnabled.checked?'on':'off'}catch{}if(!commentaryEnabled.checked)clearCommentary()};
+const commentaryMode=$('commentaryMode'),legacyCommentary=$('commentaryEnabled');
+const selectedCommentary=()=>commentaryMode?commentaryMode.value:legacyCommentary?.checked?'rich':'off';
+try{const stored=localStorage.rollCommentary;const mode=['rich','core','decisive','off'].includes(stored)?stored:'rich';if(commentaryMode)commentaryMode.value=mode;else if(legacyCommentary)legacyCommentary.checked=mode!=='off'}catch{}
+function clearCommentary(){const box=$('liveCommentary');if(!box)return;box.hidden=true;box.classList.remove('show','important','longLine');$('commentaryText').replaceChildren();liveUntil=0}
+function syncCommentaryRail(){const rail=$('commentaryRail');if(rail)rail.hidden=selectedCommentary()==='off'}
+function changeCommentaryMode(){try{localStorage.rollCommentary=selectedCommentary()}catch{}clearCommentary();syncCommentaryRail()}
+if(commentaryMode)commentaryMode.onchange=changeCommentaryMode;
+if(legacyCommentary)legacyCommentary.onchange=changeCommentaryMode;
+syncCommentaryRail();
 function showCommentary(e){
- if(!commentaryEnabled?.checked)return;
+ if(selectedCommentary()==='off')return;
  const box=$('liveCommentary'),body=$('commentaryText');body.replaceChildren();
  for(const token of e.tokens){const el=document.createElement('span');el.textContent=token.text;if(token.id!==undefined)el.style.color=colors[token.id%colors.length];body.append(el)}
- box.hidden=false;box.classList.toggle('important',e.important);box.classList.remove('show');void box.offsetWidth;box.classList.add('show');liveUntil=liveCommentary.wall+(e.important?3.2:2.8);
+ body.title=e.tokens.map(token=>token.text).join('');box.hidden=false;box.classList.toggle('longLine',body.title.length>50);box.classList.toggle('important',e.important);box.classList.remove('show');void box.offsetWidth;box.classList.add('show');liveUntil=liveCommentary.wall+(e.important?3.2:2.8);
  if(e.important&&!['win','winBack','close'].includes(e.type)&&!mute){beep(660,.09);beep(880,.12,.08)}
 }
 function renderLiveAwards(){
  const recap=$('raceRecap'),awards=$('specialAwards');if(!recap||!awards)return;recap.textContent='';awards.replaceChildren();
- if(!commentaryEnabled?.checked||!liveCommentary)return;
+ if(selectedCommentary()==='off'||!liveCommentary)return;
  const winner=race.done[0],stats=liveCommentary.stats.get(winner?.id);
  if(winner)recap.textContent=stats?.worst>=3?winner.name+' · '+stats.worst+'위에서 레이스 1위까지!':winner.name+' · 레이스 최종 1위!';
  for(const a of liveCommentary.awards()){const row=document.createElement('div'),title=document.createElement('strong'),name=document.createElement('span'),detail=document.createElement('small');row.className='liveAward';title.textContent=a.title;name.textContent=a.name;name.style.color=colors[a.id%colors.length];detail.textContent=a.detail;row.append(title,name,detail);awards.append(row)}
@@ -599,7 +604,7 @@ function frame(ms){
  while(acc>=.01&&race.done.length<names.length){race.step(.01);liveCommentary.observe(.01);acc-=.01}
  if(race.done.length>before){beep(1020,.26);impact(0,.9,true)}
  if(order[0].y>H*.82)tension()
- const live=liveCommentary.tick(dt);if(live)showCommentary(live);else if(liveUntil&&liveCommentary.wall>=liveUntil)clearCommentary();
+ const live=liveCommentary.tick(dt,selectedCommentary());if(live)showCommentary(live);else if(liveUntil&&liveCommentary.wall>=liveUntil)clearCommentary();
  if(race.done.length===names.length)finish()
  }
  if(ms-tick>105){tick=ms;update();if(mode==='run'&&race.ps.some(p=>p.hit&&race.t-p.hit<.075))impact([0,1,2,3,4,0,2][m],cl(Math.max(...race.ps.filter(p=>race.t-p.hit<.075).map(p=>p.impact||250))/550,.24,.85))}
@@ -717,5 +722,6 @@ $('applyTrack').onclick=()=>{
 }
 
 init();requestAnimationFrame(frame);trackMenu()
+
 
 
