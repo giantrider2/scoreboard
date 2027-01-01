@@ -66,9 +66,12 @@ class RaceCommentary{
    else this.offer('finish',p,68,{r:p.rank});
   }
  }
- tick(dt){if(!this.started)return null;this.wall+=dt;if(this.wall>=this.nextSample){this.sample();this.nextSample=this.wall+.3;}else this.arrivals();
+ tick(dt,mode='rich'){if(!this.started)return null;this.wall+=dt;if(this.wall>=this.nextSample){this.sample();this.nextSample=this.wall+.3;}else this.arrivals();
   this.pending=this.pending.filter(e=>this.wall-e.at<(e.urgent?6:3.6)&&this.valid(e));
-  let choices=this.pending.filter(e=>e.urgent?this.wall-this.lastLine>=.8:this.opened&&this.wall>=this.nextLine);
+  if(mode==='off'){this.pending.length=0;return null;}
+  const gap=mode==='decisive'?8:mode==='core'?5.4:0;
+  const allowed=e=>mode==='rich'||(mode==='core'?['start','lead','rise','comeback','duel','recover','hit','final','win','winBack','close'].includes(e.type):['final','win','winBack','close'].includes(e.type)||(e.type==='comeback'&&e.w-e.r>=Math.max(3,Math.ceil(this.stats.size*.4))&&e.r<=3));
+  let choices=this.pending.filter(e=>allowed(e)&&(e.urgent?this.wall-this.lastLine>=.8:this.opened&&this.wall>=Math.max(this.nextLine,this.lastLine+gap)));
   if(!choices.length)return null;
   if(choices.some(e=>e.urgent))choices=choices.filter(e=>e.urgent);else if(choices.some(e=>e.type==='start'))choices=choices.filter(e=>e.type==='start');else if(choices.some(e=>e.priority>=88))choices=choices.filter(e=>e.priority>=88);else {const fresh=choices.filter(e=>this.wall-this.stats.get(e.p.id).lastMention>=8);if(fresh.length)choices=fresh;}choices.sort((a,b)=>this.score(b)-this.score(a));let e=choices[0],s=this.stats.get(e.p.id);this.pending=this.pending.filter(q=>q!==e);if(e.once!==false)this.seen.add(e.key);s.mentions++;s.lastMention=this.wall;if(e.b){const other=this.stats.get(e.b.id);other.mentions++;other.lastMention=this.wall;}
   this.lastLine=this.wall;this.nextLine=this.wall+(e.urgent?3.2:3.3+(this.serial%3)*.35);return this.message(e);
@@ -91,3 +94,4 @@ class RaceCommentary{
 }
 root.RaceCommentary=RaceCommentary;
 })(typeof window!=='undefined'?window:globalThis);
+
