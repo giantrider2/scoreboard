@@ -482,10 +482,31 @@ function controls(){
  $('status').textContent=gp()?(round+1)+' / '+legs()+'  ·  '+maps[m]:maps[m]+'  ·  '+drawLabel()
  update()
 }
+
+let liveCommentary,liveUntil=0;
+const commentaryEnabled=$('commentaryEnabled');
+try{if(commentaryEnabled)commentaryEnabled.checked=localStorage.rollCommentary!=='off'}catch{}
+function clearCommentary(){const box=$('liveCommentary');if(!box)return;box.hidden=true;box.classList.remove('show','important');$('commentaryText').replaceChildren();liveUntil=0}
+if(commentaryEnabled)commentaryEnabled.onchange=()=>{try{localStorage.rollCommentary=commentaryEnabled.checked?'on':'off'}catch{}if(!commentaryEnabled.checked)clearCommentary()};
+function showCommentary(e){
+ if(!commentaryEnabled?.checked)return;
+ const box=$('liveCommentary'),body=$('commentaryText');body.replaceChildren();
+ for(const token of e.tokens){const el=document.createElement('span');el.textContent=token.text;if(token.id!==undefined)el.style.color=colors[token.id%colors.length];body.append(el)}
+ box.hidden=false;box.classList.toggle('important',e.important);box.classList.remove('show');void box.offsetWidth;box.classList.add('show');liveUntil=liveCommentary.wall+(e.important?3.2:2.8);
+ if(e.important&&!['win','winBack','close'].includes(e.type)&&!mute){beep(660,.09);beep(880,.12,.08)}
+}
+function renderLiveAwards(){
+ const recap=$('raceRecap'),awards=$('specialAwards');if(!recap||!awards)return;recap.textContent='';awards.replaceChildren();
+ if(!commentaryEnabled?.checked||!liveCommentary)return;
+ const winner=race.done[0],stats=liveCommentary.stats.get(winner?.id);
+ if(winner)recap.textContent=stats?.worst>=3?winner.name+' · '+stats.worst+'위에서 레이스 1위까지!':winner.name+' · 레이스 최종 1위!';
+ for(const a of liveCommentary.awards()){const row=document.createElement('div'),title=document.createElement('strong'),name=document.createElement('span'),detail=document.createElement('small');row.className='liveAward';title.textContent=a.title;name.textContent=a.name;name.style.color=colors[a.id%colors.length];detail.textContent=a.detail;row.append(title,name,detail);awards.append(row)}
+}
+
 function init(next=false){
  if(!next){scores=names.map(()=>0);round=0}
  zoom=1;finishLock=false;focusY=0;stopAudio();mode='ready';cam=acc=0;follow=-1;awarded=false;$('count').textContent='';$('camera').selectedIndex=0
- m=$('map').selectedIndex;theme=pal[m];race=new Race(names,m);H=race.height
+ m=$('map').selectedIndex;theme=pal[m];race=new Race(names,m);H=race.height;liveCommentary=typeof RaceCommentary==='function'?new RaceCommentary(race):{begin(){},observe(){},tick(){return null},wall:0,stats:new Map(),awards(){return []}};clearCommentary()
  $('num').textContent=names.length+'명';$('lucky').max=names.length;$('lucky').value=cl(Math.floor(+$('lucky').value),1,names.length)
  $('list').replaceChildren()
  rows=names.map((name,id)=>{
@@ -493,7 +514,7 @@ function init(next=false){
  controls()
 }
 function finish(){
- mode='end';stopAudio();music('win')
+ mode='end';clearCommentary();stopAudio();music('win')
  if(!awarded){
  race.done.forEach((p,i)=>scores[p.id]+=names.length<=8?[15,12,10,8,6,4,2,1][i]:names.length-i+([5,3,1][i]||0))
  awarded=true;impact(0,.7)
@@ -510,6 +531,7 @@ function finish(){
  $('podium').replaceChildren();$('results').replaceChildren()
  for(let i of [1,0,2])if(rank[i]){let d=document.createElement('div'),b=document.createElement('b');b.style.height=[76,56,40][i]+'px';b.textContent=i+1;d.append(avatar(rank[i].id),rank[i].name,b);$('podium').append(d)}
  rank.forEach((p,i)=>{let d=document.createElement('div'),s=document.createElement('span');d.className='result'+(wins.includes(p)?' winner':'');s.textContent=(final?'':(p.time/race.pace).toFixed(2)+'초 ')+(gp()?' 누적 '+scores[p.id]+'점':'');d.append(s,(i+1)+'위　'+p.name);$('results').append(d)})
+ renderLiveAwards();
  if(final)$('results').append('동점이면 마지막 경기 순위가 높은 참가자가 앞섭니다.')
  $('newFromResult').hidden=!gp()||final
  $('next').textContent=gp()&&!final?'다음 경기 준비 · '+maps[(m+1)%7]:'새 게임'
@@ -568,15 +590,16 @@ function frame(ms){
  let dt=Math.max(0,Math.min(.5,(ms-prev)/1000));prev=ms
  if(document.hidden)dt=0; if(mode==='count'){
  let n=Math.ceil(clock);clock-=dt
- if(clock<=0){mode='run';$('count').textContent='';beep(920,.32);music(m);controls()}
+ if(clock<=0){mode='run';$('count').textContent='';beep(920,.32);music(m);liveCommentary.begin();controls()}
  else if(n!==Math.ceil(clock)){$('count').textContent=Math.ceil(clock);beep(440)}
  }
  if(mode==='run'){
  let before=race.done.length
  acc+=dt*parseFloat($('speed').value)*autoRate(before,names.length)*race.pace*(!before&&$('slow').checked&&order[0].y>H-140?.5:1)
- while(acc>=.01&&race.done.length<names.length){race.step(.01);acc-=.01}
+ while(acc>=.01&&race.done.length<names.length){race.step(.01);liveCommentary.observe(.01);acc-=.01}
  if(race.done.length>before){beep(1020,.26);impact(0,.9,true)}
  if(order[0].y>H*.82)tension()
+ const live=liveCommentary.tick(dt);if(live)showCommentary(live);else if(liveUntil&&liveCommentary.wall>=liveUntil)clearCommentary();
  if(race.done.length===names.length)finish()
  }
  if(ms-tick>105){tick=ms;update();if(mode==='run'&&race.ps.some(p=>p.hit&&race.t-p.hit<.075))impact([0,1,2,3,4,0,2][m],cl(Math.max(...race.ps.filter(p=>race.t-p.hit<.075).map(p=>p.impact||250))/550,.24,.85))}
@@ -694,4 +717,5 @@ $('applyTrack').onclick=()=>{
 }
 
 init();requestAnimationFrame(frame);trackMenu()
+
 
