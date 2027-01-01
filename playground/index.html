@@ -11,7 +11,7 @@
 <div class="strip"><div><strong id="homeClass"></strong><div class="sub" id="homeCount"></div></div><button data-tab="class">학급 및 참가자 관리</button></div>
 <div class="grid">
 <article class="card"><div class="art race"><img src="../rollgp/scene0.webp" alt="데굴데굴 그랑프리 트랙"></div><div class="body"><span class="label">물리 레이스 · 기존 정식 게임</span><h3>데굴데굴 그랑프리</h3><p class="sub">기존 7종 코스와 레이스를 그대로 즐기세요.</p><div class="row"><button class="primary" id="raceLaunch">명단 적용 후 실행</button><a class="action" href="../rollgp/">그대로 실행</a></div></div></article>
-<article class="card"><div class="art bumper"><span class="symbol">🏎️</span></div><div class="body"><span class="label">충돌 서바이벌 · V1.2</span><h3>범퍼카 대난투</h3><p class="sub">10종 경기장과 움직이는 물리 장치. 최후의 참가자를 가립니다.</p><div class="row"><button class="primary" data-tab="bumper">플레이</button></div></div></article>
+<article class="card"><div class="art bumper"><span class="symbol">🏎️</span></div><div class="body"><span class="label">충돌 서바이벌 · V1.3</span><h3>범퍼카 대난투</h3><p class="sub">10종 고유 지형·40종 공통 변수·15종 최종 결전. 최후의 참가자를 가립니다.</p><div class="row"><button class="primary" data-tab="bumper">플레이</button></div></div></article>
 <article class="card soon"><div class="art tiles"><span class="symbol">🧊</span></div><div class="body"><span class="label">개발 예정</span><h3>사라지는 바닥</h3><p class="sub">발판이 하나씩 사라지는 생존전.</p></div></article>
 <article class="card soon"><div class="art tower"><span class="symbol">🧱</span></div><div class="body"><span class="label">개발 예정</span><h3>와르르 타워</h3><p class="sub">기울고 무너지는 구조물 위에서 살아남기.</p></div></article>
 <article class="card soon"><div class="art ice"><span class="symbol">🥌</span></div><div class="body"><span class="label">개발 예정</span><h3>교실 컬링</h3><p class="sub">마지막 스톤이 만들어 내는 역전.</p></div></article>
@@ -34,16 +34,16 @@
 "use strict";
 const $=id=>document.getElementById(id), key="junlab-playground-v1", uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2), colors=["#ffb347","#71ead4","#ff799b","#b6a0ff","#f6e46b","#89d977","#8fc7ff","#ffd3ac"];
 const MAPS={
-classic:{title:"클래식 아레나",desc:"중앙 범퍼와 회전하는 작은 범퍼가 충돌 방향을 바꿉니다.",bg:"#102838",floor:"#377c70",edge:"#d9f986",drag:.68},
-ice:{title:"얼음 호수",desc:"낮은 마찰력과 움직이는 얼음 범퍼로 길게 미끄러집니다.",bg:"#183b54",floor:"#8bc8df",edge:"#d7f6ff",drag:.22},
-magnet:{title:"자석 연구소",desc:"두 자석이 번갈아 끌어당기고 밀어냅니다.",bg:"#251b42",floor:"#6951a0",edge:"#eab4ff",drag:.62},
-gear:{title:"톱니 공장",desc:"회전 톱니와 움직이는 회전봉이 차량을 튕겨 냅니다.",bg:"#302b27",floor:"#7a6852",edge:"#ffbc56",drag:.72},
-space:{title:"우주 정거장",desc:"저마찰 구역, 궤도 범퍼, 순간적인 중력 파동이 발생합니다.",bg:"#101632",floor:"#344979",edge:"#86d9ff",drag:.30},
-volcano:{title:"용암섬",desc:"외곽 발판이 흔들리며 뜨거운 분출구가 차량을 밀어냅니다.",bg:"#361a23",floor:"#84503f",edge:"#ff9259",drag:.65},
-pirate:{title:"해적선",desc:"파도에 따라 선체가 기울고 움직이는 통이 차량을 밀어냅니다.",bg:"#133646",floor:"#9c7153",edge:"#ffe1a0",drag:.59},
-spring:{title:"트램펄린",desc:"스프링 패드를 밟으면 이동 방향과 속도가 크게 변합니다.",bg:"#1b283e",floor:"#4b689f",edge:"#ffb1dc",drag:.62},
-sand:{title:"모래폭풍",desc:"방향이 변하는 모래바람과 느려지는 모래 웅덩이가 등장합니다.",bg:"#47331f",floor:"#bb985b",edge:"#fff0a8",drag:.76},
-twin:{title:"쌍둥이 섬",desc:"두 개의 원형 섬과 연결 다리. 회전하는 입구 범퍼가 경로를 바꿉니다.",bg:"#13303a",floor:"#4a8a73",edge:"#d8fa9c",drag:.64}
+classic:{title:"클래식 아레나",desc:"원형 아레나, 이동 안전벽, 가속 패드와 회전 범퍼가 충돌 방향을 바꿉니다.",bg:"#102838",floor:"#377c70",edge:"#d9f986",drag:.68},
+ice:{title:"얼음 호수",desc:"갈라진 얼음 경계, 미끄럼판, 급제동 얼음 지대와 이동 빙판 범퍼.",bg:"#183b54",floor:"#8bc8df",edge:"#d7f6ff",drag:.22},
+magnet:{title:"자석 연구소",desc:"사각형에 가까운 자기장 실험실. 이동 코일, 인력·척력 및 중앙 중력장.",bg:"#251b42",floor:"#6951a0",edge:"#eab4ff",drag:.62},
+gear:{title:"톱니 공장",desc:"톱니형 경계가 회전하며 왕복 피스톤과 컨베이어가 차를 밀어냅니다.",bg:"#302b27",floor:"#7a6852",edge:"#ffbc56",drag:.72},
+space:{title:"우주 정거장",desc:"서서히 회전하는 타원형 정거장, 위성 범퍼, 중력장과 연결 워프 게이트.",bg:"#101632",floor:"#344979",edge:"#86d9ff",drag:.30},
+volcano:{title:"용암섬",desc:"불규칙 화산 경계, 왕복 화산암과 분출구, 외곽 척력 파동.",bg:"#361a23",floor:"#84503f",edge:"#ff9259",drag:.65},
+pirate:{title:"해적선",desc:"길쭉한 선체 갑판, 가로로 왕복하는 통, 파도에 따른 기울기와 횡풍.",bg:"#133646",floor:"#9c7153",edge:"#ffe1a0",drag:.59},
+spring:{title:"트램펄린",desc:"꽃잎형 탄성 경기장, 회전 스프링과 도약·가속 발판.",bg:"#1b283e",floor:"#4b689f",edge:"#ffb1dc",drag:.62},
+sand:{title:"모래폭풍",desc:"마름모형 침식 경계, 모래바람, 늪과 왕복 유적 기둥.",bg:"#47331f",floor:"#bb985b",edge:"#fff0a8",drag:.76},
+twin:{title:"쌍둥이 섬",desc:"두 섬이 접근·분리하고 다리 폭이 변합니다. 복귀 기류와 왕복 관문.",bg:"#13303a",floor:"#4a8a73",edge:"#d8fa9c",drag:.64}
 };
 const mapKeys=Object.keys(MAPS);
 const member=(name,i)=>({id:uid(),name,active:true,group:i%2+1});
@@ -94,19 +94,50 @@ function sfx(type,power=1){if(!audioCtx||!master||soundSettings.sfxVol===0||play
 $("audioTest").onclick=()=>{unlockAudio();sfx("hit",1);if(theme){musicPlay(true);setTimeout(()=>{if(!running)musicStop()},2500)}};
 const COMMON=[
 {id:"boost",title:"가속 패드",kind:"boost"},{id:"mud",title:"감속 지대",kind:"sand"},{id:"vortex",title:"회오리",kind:"vortex"},{id:"repel",title:"척력 펄스",kind:"repel"},{id:"sweep",title:"회전 범퍼",kind:"orb"},{id:"wind",title:"돌풍",kind:"wind"},{id:"portal",title:"워프 게이트",kind:"portal"},{id:"belt",title:"회전 바닥",kind:"belt"},{id:"shield",title:"충돌 완충 패드",kind:"shield"},{id:"spring",title:"스프링 패드",kind:"spring"}];
+COMMON.push(
+{id:"conveyor",title:"직선 컨베이어",kind:"conveyor"},
+{id:"brake",title:"급제동 구역",kind:"brake"},
+{id:"slick",title:"기름 미끄럼판",kind:"slick"},
+{id:"jump",title:"도약 발판",kind:"jump"},
+{id:"flip",title:"반전 조향",kind:"flip"},
+{id:"spin",title:"회전 디스크",kind:"spin"},
+{id:"gust",title:"간헐적 강풍",kind:"gust"},
+{id:"sink",title:"늪지대",kind:"sink"},
+{id:"restore",title:"복귀 기류",kind:"restore"},
+{id:"traction",title:"고무 마찰판",kind:"traction"},
+{id:"crosswind",title:"엇갈린 바람",kind:"crosswind"},
+{id:"pull",title:"인력 우물",kind:"pull"},
+{id:"rail",title:"밀어내는 레일",kind:"rail"},
+{id:"rubber",title:"탄성 충돌 구역",kind:"rubber"},
+{id:"dash",title:"방향 가속",kind:"dash"},
+{id:"zigzag",title:"지그재그 조향",kind:"zigzag"},
+{id:"slowtime",title:"느릿느릿 구역",kind:"slowtime"},
+{id:"grip",title:"접지력 강화",kind:"grip"},
+{id:"fog",title:"안개 분사",kind:"fog"},
+{id:"reverse",title:"역방향 컨베이어",kind:"reverse"},
+{id:"orbit",title:"위성 범퍼",kind:"orbit"},
+{id:"shock",title:"충돌 충격파",kind:"shock"},
+{id:"piston",title:"왕복 피스톤",kind:"piston"},
+{id:"gate",title:"개폐 안전벽",kind:"gate"},
+{id:"swing",title:"진자 범퍼",kind:"swing"},
+{id:"roller",title:"회전 롤러",kind:"roller"},
+{id:"turbulence",title:"난기류",kind:"turbulence"},
+{id:"gravitywell",title:"중력장 변동",kind:"gravitywell"},
+{id:"shockring",title:"확장 충격파",kind:"shockring"},
+{id:"crab",title:"횡이동 장치",kind:"crab"});
 const FINALS=[
 {id:"gold",title:"황금 범퍼",kind:"orb"},{id:"sweep",title:"더블 회전봉",kind:"sweep"},{id:"vortex",title:"중앙 회오리",kind:"vortex"},{id:"repel",title:"중앙 충격파",kind:"repel"},{id:"magnet",title:"양방향 자석",kind:"magnet"},{id:"belt",title:"회전 바닥",kind:"belt"},{id:"spring",title:"황금 스프링",kind:"spring"},{id:"wind",title:"폭풍 결전",kind:"wind"},{id:"portal",title:"이동 게이트",kind:"portal"},{id:"pulse",title:"삼중 펄스",kind:"pulse"},{id:"cross",title:"십자 범퍼",kind:"cross"},{id:"mud",title:"마찰 변화",kind:"sand"},{id:"boost",title:"가속 결전",kind:"boost"},{id:"shield",title:"완충 지대",kind:"shield"},{id:"chaos",title:"대혼돈 엔진",kind:"chaos"}];
 let eventPlan=[],activeEvent=null,finalDevice=null,roundEvents=[],eventIdx=0,rescues=0;
-function setupEvents(){const n=2+Math.round(soundSettings.chaos/25);eventPlan=shuffle(COMMON.slice()).slice(0,n).map((e,i)=>({...e,start:duration*(.13+i*.47/Math.max(1,n-1)),span:duration*.115+1.2}));activeEvent=null;finalDevice=null;roundEvents=[];eventIdx=0;rescues=0}
+function setupEvents(){const n=3+Math.round(soundSettings.chaos/20);eventPlan=shuffle(COMMON.slice()).slice(0,n).map((e,i)=>({...e,start:duration*(.13+i*.47/Math.max(1,n-1)),span:duration*.105+1.1}));activeEvent=null;finalDevice=null;roundEvents=[];eventIdx=0;rescues=0}
 function eventTick(){if(finalPhase){activeEvent=null;return}const e=eventPlan[eventIdx];if(e&&elapsed>=e.start){activeEvent=e;roundEvents.push(e.title);eventIdx++;announce(e.title,2.4);sfx("event",.7)}if(activeEvent&&elapsed>activeEvent.start+activeEvent.span)activeEvent=null}
 const canvas=$("canvas"),ctx=canvas.getContext("2d"),W=1100,H=660,CX=W/2,CY=H/2,R=295,TAU=Math.PI*2,step=1/120;
 let particles=[],obstacles=[],zones=[],slowUsed=false,slowLeft=0,slowMode=false,eventText="",eventUntil=0,finalPhase=false,lastCount=0,collisionCount=0,deviceHits=0;let cars=[],finished=[],elapsed=0,radius=R,running=false,paused=false,last=0,acc=0,raf=0,duration=45,map="classic",kind="individual",winnerNames=[],roundClass="";
 function contenders(){return active().map(p=>({...p}))}
 function settings(){duration=+$("duration").value;kind=$("kind").value;state.settings={map:$("map").value,duration,kind};save()}
 $("map").value=state.settings.map;$("duration").value=state.settings.duration;$("kind").value=state.settings.kind;
-function makeCars(){const ps=shuffle(contenders()),n=ps.length;return ps.map((p,i)=>{let ring=n>22&&i>=22,base=ring?n-22:Math.min(n,22),j=ring?i-22:i,a=j/base*TAU,r=ring?125:220,x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;if(map==="twin"){const side=i%2?1:-1,idx=Math.floor(i/2),nn=Math.ceil(n/2),aa=idx/nn*TAU;x=CX+side*130+Math.cos(aa)*(nn>12?115:95);y=CY+Math.sin(aa)*(nn>12?115:95)}let heading=Math.atan2(CY-y,CX-x)+(Math.random()-.5)*.85;return {...p,x,y,vx:0,vy:0,heading,turn:Math.random()*.7,alive:true,size:n>24?14:17,color:kind==="team"?colors[(p.group-1)%colors.length]:"hsl("+Math.round(i*137.508%360)+" 82% 63%)",out:Infinity,boost:0,shape:i%4,spin:0,over:0,risk:false,shield:0,warp:0,action:"탐색",face:0}})}
+function makeCars(){const ps=shuffle(contenders()),n=ps.length;return ps.map((p,i)=>{let ring=n>22&&i>=22,base=ring?n-22:Math.min(n,22),j=ring?i-22:i,a=j/base*TAU,r=ring?125:220,x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;if(map==="twin"){const side=i%2?1:-1,idx=Math.floor(i/2),nn=Math.ceil(n/2),aa=idx/nn*TAU;x=CX+side*130+Math.cos(aa)*(nn>12?115:95);y=CY+Math.sin(aa)*(nn>12?115:95)}let heading=Math.atan2(CY-y,CX-x)+(Math.random()-.5)*.85;return {...p,x,y,vx:0,vy:0,heading,turn:Math.random()*.7,alive:true,size:n>24?14:17,color:kind==="team"?colors[(p.group-1)%colors.length]:"hsl("+Math.round(i*137.508%360)+" 82% 63%)",out:Infinity,boost:0,shape:i%4,spin:0,zoneTimer:0,rubber:0,grip:0,obstacleTag:"",over:0,risk:false,shield:0,warp:0,action:"탐색",face:0}})}
 function controls(){for(const id of ["map","duration","kind","start"])$(id).disabled=running;$("pause").disabled=!running;$("pause").textContent=paused?"계속":"일시정지"}
-function resetGame(){musicStop();cancelAnimationFrame(raf);running=false;paused=false;elapsed=0;acc=0;radius=R;finished=[];map=$("map").value==="random"?mapKeys[Math.floor(Math.random()*mapKeys.length)]:$("map").value;duration=+$("duration").value;kind=$("kind").value;particles=[];obstacles=[];zones=[];slowUsed=false;slowLeft=0;slowMode=false;finalPhase=false;eventText="";eventUntil=0;collisionCount=0;deviceHits=0;setupEvents();cars=makeCars();lastCount=cars.length;devices();$("mapDesc").textContent=MAPS[map].title+" · "+MAPS[map].desc;$("eventHUD").textContent="";$("result").hidden=true;$("gameMsg").textContent="";controls();draw();hud()}
+function resetGame(){musicStop();cancelAnimationFrame(raf);running=false;paused=false;elapsed=0;acc=0;radius=R;finished=[];map=$("map").value==="random"?mapKeys[Math.floor(Math.random()*mapKeys.length)]:$("map").value;duration=+$("duration").value;kind=$("kind").value;particles=[];obstacles=[];zones=[];slowUsed=false;slowLeft=0;slowMode=false;finalPhase=false;eventText="";eventUntil=0;collisionCount=0;deviceHits=0;setupEvents();cars=makeCars();for(const c of cars)pullInside(c,c.size+8);lastCount=cars.length;devices();$("mapDesc").textContent=MAPS[map].title+" · "+MAPS[map].desc;$("eventHUD").textContent="";$("result").hidden=true;$("gameMsg").textContent="";controls();draw();hud()}
 for(const id of ["map","duration","kind"])$(id).onchange=()=>{settings();resetGame()};
 function hud(){$("timer").textContent=Math.max(0,Math.ceil(duration-elapsed));$("alive").textContent=cars.filter(c=>c.alive).length}
 function start(){let ps=contenders();if(ps.length<2)return $("gameMsg").textContent="학급 관리에서 2명 이상 참가자를 선택하세요.";if(kind==="team"&&new Set(ps.map(p=>p.group)).size<2)return $("gameMsg").textContent="모둠전은 두 모둠 이상 필요합니다.";resetGame();settings();roundClass=current().name;running=true;unlockAudio();musicPlay(true);sfx("start");last=performance.now();controls();raf=requestAnimationFrame(loop)}
@@ -114,8 +145,25 @@ $("start").onclick=start;$("reset").onclick=resetGame;$("pause").onclick=()=>{pa
 function announce(t,seconds=2){eventText=t;eventUntil=elapsed+seconds}
 function sparks(x,y,color,count=7){for(let i=0;i<count;i++){let a=Math.random()*TAU,s=30+Math.random()*115;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.35,max:.7,color})}if(particles.length>260)particles.splice(0,particles.length-260)}
 function kill(c){if(!c.alive)return;c.alive=false;c.out=elapsed;c.edge=boundary(c.x,c.y);finished.push(c);sfx("fall",.8);sparks(c.x,c.y,c.color,15)}
-function boundary(x,y){if(map!=="twin")return Math.hypot(x-CX,y-CY)-radius;const shift=130*Math.max(0,(radius-70)/(R-70)),rr=radius*.69+10;let a=Math.min(Math.hypot(x-CX-shift,y-CY),Math.hypot(x-CX+shift,y-CY))-rr;let dx=Math.max(0,Math.abs(x-CX)-shift),dy=Math.max(0,Math.abs(y-CY)-(radius*.17+8));return Math.min(a,Math.max(dx,dy)-3)}
-function devices(){const t=elapsed,scale=Math.min(1,radius/190);obstacles=[];zones=[];const orb=(a,rr,r,hue,kick=1,kind="bumper",speed=0)=>obstacles.push({x:CX+Math.cos(a)*rr*scale,y:CY+Math.sin(a)*rr*scale,r:r*Math.max(.50,scale),vx:-Math.sin(a)*rr*scale*speed,vy:Math.cos(a)*rr*scale*speed,hue,kick,kind});const z=(a,rr,r,kind)=>zones.push({x:CX+Math.cos(a)*rr*scale,y:CY+Math.sin(a)*rr*scale,r:r*Math.max(.60,scale),kind});
+function islandShift(){return 130*Math.max(0,(radius-70)/(R-70))*(.86+.14*Math.cos(elapsed*.75))}
+function bridgeWidth(){return radius*(.15+.035*Math.cos(elapsed*1.2))+8}
+function terrainR(a){const t=elapsed,phase=(t*.13);
+switch(map){
+case "ice":return radius*(.92+.07*Math.cos(6*a+phase)+.035*Math.sin(11*a));
+case "magnet":return radius*(.88+.11*Math.cos(4*a));
+case "gear":return radius*(.92+.08*Math.cos(10*a-t*.8));
+case "space":return radius/(Math.sqrt(Math.pow(Math.cos(a-phase)/1.04,2)+Math.pow(Math.sin(a-phase)/.76,2)));
+case "volcano":return radius*(.91+.06*Math.cos(5*a+phase)+.045*Math.cos(9*a-t*.4));
+case "pirate":return radius/(Math.sqrt(Math.pow(Math.cos(a)/1.11,2)+Math.pow(Math.sin(a)/.64,2)));
+case "spring":return radius*(.93+.075*Math.cos(4*a+t*.2));
+case "sand":return radius*(.91+.08*Math.cos(4*a-phase)+.035*Math.sin(7*a+t*.2));
+default:return radius;}
+}
+function boundary(x,y){if(map==="twin"){const sh=islandShift(),rr=radius*.69+10;let a=Math.min(Math.hypot(x-CX-sh,y-CY),Math.hypot(x-CX+sh,y-CY))-rr;let dx=Math.abs(x-CX)-sh,dy=Math.abs(y-CY)-bridgeWidth();return Math.min(a,Math.max(dx,dy))}
+const dx=x-CX,dy=y-CY;return Math.hypot(dx,dy)-terrainR(Math.atan2(dy,dx))}
+function normalAt(x,y){let nx=boundary(x+1,y)-boundary(x-1,y),ny=boundary(x,y+1)-boundary(x,y-1),d=Math.hypot(nx,ny);if(d<.001){nx=x-CX;ny=y-CY;d=Math.max(.001,Math.hypot(nx,ny))}return[nx/d,ny/d]}
+function pullInside(c,margin=4){for(let j=0;j<4;j++){let b=boundary(c.x,c.y);if(b<=-margin)return;let [nx,ny]=normalAt(c.x,c.y);c.x-=nx*(b+margin+.2);c.y-=ny*(b+margin+.2)}}
+function devices(){const t=elapsed,scale=Math.min(1,radius/190);obstacles=[];zones=[];const orb=(a,rr,r,hue,kick=1,kind="bumper",speed=0)=>obstacles.push({x:CX+Math.cos(a)*rr*scale,y:CY+Math.sin(a)*rr*scale,r:r*Math.max(.50,scale),vx:-Math.sin(a)*rr*scale*speed,vy:Math.cos(a)*rr*scale*speed,hue,kick,kind});const z=(a,rr,r,kind)=>zones.push({x:CX+Math.cos(a)*rr*scale,y:CY+Math.sin(a)*rr*scale,r:r*Math.max(.60,scale),kind});const piston=(a,rr,r,hue,amp=38,rate=1.8,kind="piston")=>{const q=rr+amp*Math.sin(t*rate+a),v=amp*rate*Math.cos(t*rate+a);obstacles.push({x:CX+Math.cos(a)*q*scale,y:CY+Math.sin(a)*q*scale,r:r*Math.max(.5,scale),vx:Math.cos(a)*v*scale,vy:Math.sin(a)*v*scale,hue,kick:1.4,kind})};
 if(map==="classic"){if(radius>115)orb(0,0,26,"#f9c85b",1.25);for(let i=0;i<3;i++)orb(t*.7+i*TAU/3,115,17,"#a6f6d7",1.35,"bumper",.7)}
 if(map==="ice")for(let i=0;i<4;i++)orb(t*.42+i*TAU/4,106+20*Math.sin(t+i),22,"#e5f8ff",1.15,"ice",.42);
 if(map==="magnet")for(let i=0;i<2;i++)z(t*.26+i*Math.PI,80,85,"magnet");
@@ -126,16 +174,27 @@ if(map==="pirate")for(let i=0;i<4;i++)orb(t*.58+i*TAU/4,100,21,"#dbae70",1.45,"b
 if(map==="spring")for(let i=0;i<5;i++)z(i*TAU/5+t*.27,118,29,"spring");
 if(map==="sand")for(let i=0;i<3;i++)z(i*TAU/3-t*.12,123,54,"sand");
 if(map==="twin"){for(let i=0;i<2;i++)orb(i*Math.PI+t*.9,72,20,"#c8ffb4",1.5,"bumper",.9)}
+// Each arena uses additional terrain-specific moving or force-generating devices.
+if(map==="classic"){for(let i=0;i<2;i++){z(t*.23+i*Math.PI,155,27,"boost");piston(i*Math.PI/2+t*.18,168,15,"#ffe6a4",28,1.5,"gate")}}
+if(map==="ice"){for(let i=0;i<3;i++){z(-t*.2+i*TAU/3,128,45,"slick");z(t*.33+i*TAU/3,72,20,"brake")}}
+if(map==="magnet"){z(0,0,48,"gravitywell");for(let i=0;i<3;i++)orb(t*.72+i*TAU/3,130,15,"#c5b0f7",1.5,"coil",.72)}
+if(map==="gear"){for(let i=0;i<3;i++){piston(i*TAU/3,155,20,"#ffcc6b",42,2.1,"piston");z(i*TAU/3+.35,72,36,"conveyor")}}
+if(map==="space"){for(let i=0;i<2;i++){z(t*.50+i*Math.PI,108,25,"portal");z(t*.22+i*Math.PI,155,35,"gravitywell")}}
+if(map==="volcano"){for(let i=0;i<3;i++){piston(i*TAU/3+t*.13,120,16,"#ff935a",34,2.5,"rock");z(i*TAU/3+.5,160,25,"repel")}}
+if(map==="pirate"){for(let i=0;i<2;i++){piston(i*Math.PI,102,19,"#dfac6b",95,1.35,"barrel");z(i*Math.PI/2+.3,74,36,"crosswind")}}
+if(map==="spring"){for(let i=0;i<3;i++){z(t*.55+i*TAU/3,80,28,"jump");orb(t*.73+i*TAU/3,150,13,"#ffa9e8",1.7,"spring",.73)}}
+if(map==="sand"){for(let i=0;i<3;i++){z(t*.14+i*TAU/3,75,36,"sink");piston(i*TAU/3,148,16,"#f0d39a",31,1.2,"stone")}}
+if(map==="twin"){const sh=islandShift();for(let i=0;i<2;i++){const side=i?1:-1;zones.push({x:CX+side*sh,y:CY,r:Math.min(36,radius*.26),kind:"restore"});piston(i*Math.PI,Math.max(26,sh/scale),14,"#bef8cc",18,2,"gate")}}
 const e=finalPhase?finalDevice:activeEvent;if(e){const k=e.kind,rr=Math.max(24,Math.min(130,radius*.55))/scale,sz=Math.max(20,radius*.26);if(k==="orb"||k==="cross"||k==="sweep"||k==="chaos"){let count=k==="cross"?4:k==="sweep"?6:k==="chaos"?3:2;for(let i=0;i<count;i++){let d=k==="sweep"?(i%3+1)*rr/3:rr,a=t*(finalPhase?1.9:1.1)+(k==="sweep"?Math.floor(i/3)*Math.PI:i*TAU/count);orb(a,d,k==="sweep"?11:15,"#fff177",k==="orb"?1.85:1.45,"final",finalPhase?1.9:1.1)}}
 else if(k==="portal"){for(let i=0;i<2;i++)z(t*.27+i*Math.PI,rr,23,"portal")}
 else if(k==="magnet"){for(let i=0;i<2;i++)z(t*.45+i*Math.PI,rr,sz,"magnet")}
 else if(k==="spring"||k==="boost"||k==="shield"||k==="sand"){for(let i=0;i<3;i++)z(t*.35+i*TAU/3,rr,sz*.8,k)}
-else z(0,0,Math.max(55,radius*.95),""+k);
+else if(["piston","gate","swing","roller","rail","orbit","crab"].includes(k)){for(let i=0;i<(k==="gate"?4:3);i++){const a=i*TAU/(k==="gate"?4:3);if(k==="orbit")orb(t*1.3+a,rr,13,"#f4e696",1.5,"orbit",1.3);else if(k==="swing")orb(a+Math.sin(t*1.6)*.9,rr,19,"#f4e696",1.5,"roller",1.4*Math.cos(t*1.6));else if(k==="roller")orb(t*.6+a,rr,24,"#f4e696",1.25,"roller",.6);else piston(a+(k==="crab"?Math.PI/2:0),rr,15,"#f4e696",k==="gate"?45:32,k==="crab"?2.6:1.8,k)}}else if(["conveyor","brake","slick","jump","flip","spin","sink","restore","traction","crosswind","pull","rubber","dash","zigzag","slowtime","grip","fog","reverse","shock","gravitywell"].includes(k)){for(let i=0;i<3;i++)z(t*.24+i*TAU/3,rr,sz,k)}else z(0,0,Math.max(55,radius*.95),k);
 if(k==="chaos")z(0,0,Math.max(55,radius*.85),"vortex")
 }
 }
 function collideDevice(c,o){let dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy),min=c.size+o.r;if(d>=min)return;let nx=d>1e-5?dx/d:1,ny=d>1e-5?dy/d:0;c.x+=nx*(min-d+.1);c.y+=ny*(min-d+.1);let vn=(c.vx-o.vx)*nx+(c.vy-o.vy)*ny;if(vn<0){let impulse=-(1+o.kick)*vn+22;c.vx+=impulse*nx;c.vy+=impulse*ny;deviceHits++;if(impulse>65){sparks(c.x,c.y,o.hue,4);sfx("device",impulse/150);c.face=.22}}}
-function environment(c,dt){let fx=0,fy=0,drag=MAPS[map].drag;const t=elapsed,dx=CX-c.x,dy=CY-c.y,d=Math.max(1,Math.hypot(dx,dy));c.boost=Math.max(0,c.boost-dt);c.shield=Math.max(0,c.shield-dt);c.warp=Math.max(0,c.warp-dt);c.face=Math.max(0,c.face-dt);
+function environment(c,dt){let fx=0,fy=0,drag=MAPS[map].drag;const t=elapsed,dx=CX-c.x,dy=CY-c.y,d=Math.max(1,Math.hypot(dx,dy));c.boost=Math.max(0,c.boost-dt);c.shield=Math.max(0,c.shield-dt);c.warp=Math.max(0,c.warp-dt);c.face=Math.max(0,c.face-dt);c.rubber=Math.max(0,c.rubber-dt);c.grip=Math.max(0,c.grip-dt);c.zoneTimer=Math.max(0,c.zoneTimer-dt);
 if(map==="pirate"){fx+=Math.sin(t*1.28)*105;fy+=Math.cos(t*.92)*44}
 if(map==="sand"){fx+=Math.cos(t*.52)*72;fy+=Math.sin(t*.52)*72}
 if(map==="space"){let f=Math.sin(t*1.7)*75;fx+=dx/d*f;fy+=dy/d*f}
@@ -144,6 +203,32 @@ if(z.kind==="magnet"){let f=Math.sin(t*2.2+(z===zones[0]?0:Math.PI))*270*(1-zd/z
 if(z.kind==="gravity"){let f=Math.cos(t*2.8)*140;fx+=zx/zd*f;fy+=zy/zd*f}
 if(z.kind==="vent"&&Math.sin(t*2.4+z.x*.012)>.28){fx-=zx/zd*260;fy-=zy/zd*260}
 if(z.kind==="sand")drag+=2.4;
+if(z.kind==="conveyor")fx+=180;
+if(z.kind==="reverse")fx-=190;
+if(z.kind==="brake")drag+=5;
+if(z.kind==="slick")drag*=.13;
+if(z.kind==="sink"){drag+=2.3;fx+=zx/zd*94;fy+=zy/zd*94}
+if(z.kind==="restore"){fx+=dx/d*170;fy+=dy/d*170}
+if(z.kind==="traction"){drag+=.8;fx+=Math.cos(c.heading)*105;fy+=Math.sin(c.heading)*105}
+if(z.kind==="crosswind"){fy+=Math.sign(c.x-CX||1)*190}
+if(z.kind==="pull"){fx+=zx/zd*230;fy+=zy/zd*230}
+if(z.kind==="rubber")c.rubber=.45;
+if(z.kind==="grip"){c.grip=.4;drag+=.4}
+if(z.kind==="spin"){fx-=zy/zd*220;fy+=zx/zd*220}
+if(z.kind==="slowtime")drag+=3.1;
+if(z.kind==="gust"){let s=Math.max(0,Math.sin(t*4));fx+=Math.cos(t*.65)*280*s;fy+=Math.sin(t*.65)*280*s}
+if(z.kind==="turbulence"){fx+=Math.sin(c.y*.08+t*4)*180;fy+=Math.cos(c.x*.07+t*3)*180}
+if(z.kind==="gravitywell"){let f=200*Math.sin(t*1.6+z.x*.014);fx+=zx/zd*f;fy+=zy/zd*f}
+if(z.kind==="shockring"){const ring=(t*85)%Math.max(1,z.r);if(Math.abs(zd-ring)<18){fx-=zx/zd*380;fy-=zy/zd*380}}
+if(["jump","flip","dash","zigzag","fog","shock"].includes(z.kind)&&c.zoneTimer===0){c.zoneTimer=.85;const a=c.heading;
+if(z.kind==="jump"){c.vx+=Math.cos(a+.75)*210;c.vy+=Math.sin(a+.75)*210}
+if(z.kind==="flip"){c.heading+=Math.PI;c.vx*=-.65;c.vy*=-.65}
+if(z.kind==="dash"){c.vx+=Math.cos(a)*145;c.vy+=Math.sin(a)*145}
+if(z.kind==="zigzag"){c.heading+=Math.sin(t*7)>0?1.2:-1.2;c.turn=.25}
+if(z.kind==="fog"){c.heading+=Math.random()*2.4-1.2;c.turn=.45}
+if(z.kind==="shock"){c.vx-=zx/zd*155;c.vy-=zy/zd*155}
+deviceHits++;sparks(c.x,c.y,"#d8f7be",5);sfx("device",.55)}
+
 if(z.kind==="vortex"){fx+=zx/zd*140-zy/zd*115;fy+=zy/zd*140+zx/zd*115}
 if(z.kind==="repel"||z.kind==="pulse"){const f=Math.max(0,Math.sin(t*(z.kind==="pulse"?6:3)))*260;fx-=zx/zd*f;fy-=zy/zd*f}
 if(z.kind==="belt"){fx-=zy/zd*175;fy+=zx/zd*175}
@@ -160,17 +245,17 @@ elapsed+=dt;const progress=Math.min(1,Math.max(0,(elapsed-duration*.16)/(duratio
 if(!finalPhase&&(elapsed>=duration*.68||live.length<=3&&elapsed>=duration*.43)){finalPhase=true;finalDevice=FINALS[Math.floor(Math.random()*FINALS.length)];roundEvents.push("최종 "+finalDevice.title);announce("최종 결전 · "+finalDevice.title+"!",3);sfx("event",1.2);if(theme)theme.playbackRate=1.12}eventTick();
 devices();
 for(const c of live){c.turn-=dt;if(c.turn<=0){c.turn=.25+Math.random()*.60;let rivals=live.filter(p=>p!==c&&(kind!=="team"||p.group!==c.group));let nearest=rivals.reduce((best,p)=>!best||Math.hypot(p.x-c.x,p.y-c.y)<Math.hypot(best.x-c.x,best.y-c.y)?p:best,null);let target=Math.random()<.67?nearest:rivals[Math.floor(Math.random()*rivals.length)],edge=boundary(c.x,c.y);let mode=Math.random(),angle=target?Math.atan2(target.y-c.y,target.x-c.x):Math.random()*TAU;
-if(edge>-radius*.20||c.risk){let cx=CX;if(map==="twin"){let sh=130*Math.max(0,(radius-70)/(R-70));cx+=Math.sign(c.x-CX)*sh}angle=Math.atan2(CY-c.y,cx-c.x);c.action="복귀";c.turn=.17}
+if(edge>-radius*.20||c.risk){let [nx,ny]=normalAt(c.x,c.y);angle=Math.atan2(-ny,-nx);c.action="복귀";c.turn=.17}
 else if(target&&mode<.19){angle+=Math.PI*.50*(Math.random()<.5?-1:1);c.action="측면 기습"}
 else if(target&&mode<.33){angle+=Math.PI;c.action="회피"}
 else if(mode<.46){angle=c.heading+Math.random()*1.5-.75;c.action="탐색"}
 else{c.action="돌진"}c.heading=angle+(Math.random()-.5)*.75}
-let thrust=c.action==="복귀"?195:c.action==="돌진"?155:c.action==="측면 기습"?145:115; c.vx+=Math.cos(c.heading)*thrust*dt;c.vy+=Math.sin(c.heading)*thrust*dt;environment(c,dt);let speed=Math.hypot(c.vx,c.vy);if(speed>290){c.vx*=290/speed;c.vy*=290/speed}c.x+=c.vx*dt;c.y+=c.vy*dt;for(const o of obstacles)collideDevice(c,o)}
+let thrust=(c.action==="복귀"?195:c.action==="돌진"?155:c.action==="측면 기습"?145:115)*(c.grip>0?1.32:1); c.vx+=Math.cos(c.heading)*thrust*dt;c.vy+=Math.sin(c.heading)*thrust*dt;environment(c,dt);let speed=Math.hypot(c.vx,c.vy);if(speed>290){c.vx*=290/speed;c.vy*=290/speed}c.x+=c.vx*dt;c.y+=c.vy*dt;for(const o of obstacles)collideDevice(c,o)}
 
-for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.size+b.size;if(d>=min)continue;let nx=d>1e-6?dx/d:Math.cos(i+j),ny=d>1e-6?dy/d:Math.sin(i+j),over=(min-d)*.5;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){let restitution=a.shield>0||b.shield>0?.28:.88;let impulse=-(1+restitution)*rel*.5;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;if(impulse>45){collisionCount++;sparks((a.x+b.x)*.5,(a.y+b.y)*.5,"#ffedb3",5);sfx("hit",impulse/130);a.face=b.face=.22}
+for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.size+b.size;if(d>=min)continue;let nx=d>1e-6?dx/d:Math.cos(i+j),ny=d>1e-6?dy/d:Math.sin(i+j),over=(min-d)*.5;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){let restitution=a.shield>0||b.shield>0?.28:a.rubber>0||b.rubber>0?1.2:.88;let impulse=-(1+restitution)*rel*.5;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;if(impulse>45){collisionCount++;sparks((a.x+b.x)*.5,(a.y+b.y)*.5,"#ffedb3",5);sfx("hit",impulse/130);a.face=b.face=.22}
 if(soundSettings.slowOn&&finalPhase&&!slowUsed&&impulse>75&&(boundary(a.x,a.y)>-35||boundary(b.x,b.y)>-35)){slowUsed=true;slowLeft=1.0;announce("아슬아슬한 충돌!",2)}}}
 const safety=elapsed<duration*.43;
-if(safety){for(const c of live){let b=boundary(c.x,c.y);if(b<=-c.size*.3)continue;let cx=CX;if(map==="twin"){let sh=130*Math.max(0,(radius-70)/(R-70));cx+=Math.sign(c.x-CX)*sh}let dx=c.x-cx,dy=c.y-CY,d=Math.max(1,Math.hypot(dx,dy)),nx=dx/d,ny=dy/d,correction=Math.max(0,b+c.size*.5);c.x-=nx*correction;c.y-=ny*correction;let vn=c.vx*nx+c.vy*ny;if(vn>0){c.vx-=1.85*vn*nx;c.vy-=1.85*vn*ny}}}
+if(safety){for(const c of live){let b=boundary(c.x,c.y);if(b<=-c.size*.3)continue;let [nx,ny]=normalAt(c.x,c.y);pullInside(c,c.size*.5);let vn=c.vx*nx+c.vy*ny;if(vn>0){c.vx-=1.85*vn*nx;c.vy-=1.85*vn*ny}}}
 else{const margin=c=>c.size*.35+(elapsed<duration*.68?Math.max(0,1-(elapsed-duration*.43)/(duration*.25))*30:0);
 for(const c of live){let dist=boundary(c.x,c.y),m=margin(c);if(dist>m){c.over+=dt;c.risk=true;c.turn=0;if(c.over>.48||dist>m+42)kill(c)}else{if(c.risk&&c.over>.08&&dist<-c.size*.2){rescues++;announce(c.name+" · 극적인 복귀!",1.5);sfx("rescue");sparks(c.x,c.y,"#b9ffbd",13)}c.over=Math.max(0,c.over-dt*2);if(c.over===0)c.risk=false}}}
 
@@ -180,19 +265,45 @@ const remain=cars.filter(c=>c.alive);if(remain.length<lastCount&&remain.length==
 function end(){running=false;paused=false;musicStop();sfx("win",1);controls();const remain=cars.filter(c=>c.alive);let ranking=[];if(kind==="individual"){ranking=[...remain.sort((a,b)=>boundary(a.x,a.y)-boundary(b.x,b.y)),...finished.slice().reverse()];winnerNames=ranking.length?[ranking[0].name]:[]}else{let groups=[...new Set(cars.map(c=>c.group))].map(g=>{let p=cars.filter(c=>c.group===g),surv=p.filter(c=>c.alive);return{g,live:surv.length/p.length,last:Math.max(...p.map(c=>c.alive?duration:c.out)),dist:surv.length?surv.reduce((s,c)=>s+Math.hypot(c.x-CX,c.y-CY),0)/surv.length:Infinity}});groups.sort((a,b)=>b.live-a.live||b.last-a.last||a.dist-b.dist);ranking=groups.map(g=>({name:g.g+"모둠",alive:g.live>0,out:g.last}));winnerNames=ranking.length?[ranking[0].name]:[]}
 $("winner").textContent=winnerNames.join(" · ")+" 우승!";$("ranking").replaceChildren(...ranking.map((c,i)=>node("li",(i+1)+"위  "+c.name+(kind==="individual"?(c.alive?" · 생존":" · "+c.out.toFixed(1)+"초"):""))));$("result").hidden=false;$("gameMsg").textContent="충돌 "+collisionCount+"회 · 장치 반응 "+deviceHits+"회 · 복귀 "+rescues+"회 · "+roundEvents.join(" → ");state.records.push({date:new Date().toLocaleString("ko-KR"),className:roundClass,winner:winnerNames.join(" · "),map:MAPS[map].title,kind:kind==="team"?"모둠전":"개인전"});if(state.records.length>500)state.records.shift();save()}
 function loop(now){if(!running)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!paused){let scale=slowLeft>0?.40:1;slowLeft=Math.max(0,slowLeft-dt);acc+=dt*scale;while(acc>=step&&running){physics(step);acc-=step}}draw();hud();if(running)raf=requestAnimationFrame(loop)}
-function floorPath(){ctx.beginPath();if(map==="twin"){const sh=130*Math.max(0,(radius-70)/(R-70)),rr=radius*.69+10;ctx.moveTo(CX-sh+rr,CY);ctx.arc(CX-sh,CY,rr,0,TAU);ctx.moveTo(CX+sh+rr,CY);ctx.arc(CX+sh,CY,rr,0,TAU);ctx.rect(CX-sh,CY-(radius*.17+8),sh*2,(radius*.17+8)*2)}else ctx.arc(CX,CY,radius,0,TAU)}
+function floorPath(){ctx.beginPath();if(map==="twin"){const sh=islandShift(),rr=radius*.69+10;ctx.moveTo(CX-sh+rr,CY);ctx.arc(CX-sh,CY,rr,0,TAU);ctx.moveTo(CX+sh+rr,CY);ctx.arc(CX+sh,CY,rr,0,TAU);ctx.rect(CX-sh,CY-bridgeWidth(),sh*2,bridgeWidth()*2)}else{for(let i=0;i<=144;i++){const a=i*TAU/144,r=terrainR(a);if(!i)ctx.moveTo(CX+Math.cos(a)*r,CY+Math.sin(a)*r);else ctx.lineTo(CX+Math.cos(a)*r,CY+Math.sin(a)*r)}ctx.closePath()}}
+function line(x,y,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}
+function disc(x,y,r,color,stroke=null){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function worldArt(){const t=elapsed;ctx.save();
+if(map==="classic"){for(let i=0;i<30;i++){const a=i*TAU/30,x=CX+Math.cos(a)*340,y=CY+Math.sin(a)*310;disc(x,y,9,i%2?"#ffe086":"#7af7d4");disc(x,y,4,"#fff9")}}
+if(map==="ice"){for(let i=0;i<18;i++){const a=i*2.4,x=CX+Math.cos(a)*(360+i%3*37),y=CY+Math.sin(a)*(315+i%2*27);ctx.fillStyle=i%2?"#b7eaff":"#5dadca";ctx.beginPath();ctx.moveTo(x-20,y+10);ctx.lineTo(x-5,y-37);ctx.lineTo(x+24,y-9);ctx.lineTo(x+16,y+16);ctx.closePath();ctx.fill()}}
+if(map==="magnet"){for(let i=0;i<6;i++){let a=i*TAU/6;ctx.save();ctx.translate(CX+Math.cos(a)*380,CY+Math.sin(a)*300);ctx.rotate(a);ctx.fillStyle="#231e37";ctx.fillRect(-28,-16,56,32);ctx.strokeStyle=i%2?"#f371f6":"#65cef9";ctx.lineWidth=5;ctx.strokeRect(-28,-16,56,32);ctx.restore()}}
+if(map==="gear"){for(let i=0;i<8;i++){let a=i*TAU/8;ctx.save();ctx.translate(CX+Math.cos(a)*410,CY+Math.sin(a)*305);ctx.rotate(t*.4*(i%2?1:-1));ctx.fillStyle="#8f7358";for(let k=0;k<12;k++){ctx.rotate(TAU/12);ctx.fillRect(-7,-32,14,17)}disc(0,0,27,"#4f4438","#c2a37c");disc(0,0,10,"#211e22");ctx.restore()}}
+if(map==="space"){for(let i=0;i<5;i++){let a=i*2.5+t*.02,r=340+i*24;disc(CX+Math.cos(a)*r,CY+Math.sin(a)*r*.73,17+i*4,["#587cb3","#c382bd","#7e83c2","#8bc7de","#d7a777"][i],"#ffffff40")}}
+if(map==="volcano"){for(let i=0;i<12;i++){const a=i*TAU/12+t*.025,r=345+i%3*35;const x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r*.82;ctx.fillStyle="#ff6a35";ctx.beginPath();ctx.ellipse(x,y,23,14,.8*a,0,TAU);ctx.fill();disc(x,y,7,"#ffda86")}}
+if(map==="pirate"){for(let i=0;i<9;i++){const y=36+i*75;ctx.strokeStyle="#61c6dd55";ctx.lineWidth=4;ctx.beginPath();for(let x=0;x<W;x+=12){let yy=y+Math.sin(x*.025+t*1.7+i)*7;if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}ctx.stroke()}}
+if(map==="spring"){for(let i=0;i<12;i++){let a=i*TAU/12;const x=CX+Math.cos(a)*370,y=CY+Math.sin(a)*300;disc(x,y,18,i%2?"#f8a2df":"#82e8de","#fbedff");disc(x,y,7,"#342b62")}}
+if(map==="sand"){for(let i=0;i<18;i++){let x=(i*153.6+t*12)%W,y=(i*87.12)%H;line(x,y,x+41,y-4,"#e9bf7860",3)}}
+if(map==="twin"){for(let i=0;i<7;i++){let x=(i*165+t*5)%W,y=i%2?H-65:65;ctx.fillStyle="#d6fbef32";ctx.beginPath();ctx.ellipse(x,y,55,14,0,0,TAU);ctx.fill()}}
+ctx.restore()}
+function surfaceArt(){const t=elapsed,r=radius;ctx.save();ctx.translate(CX,CY);
+if(map==="classic"){for(let i=0;i<12;i++){const a=i*TAU/12;line(Math.cos(a)*r*.65,Math.sin(a)*r*.65,Math.cos(a)*r*.94,Math.sin(a)*r*.94,i%2?"#e3f99b66":"#a5f5d655",7)}for(let j=1;j<=4;j++){ctx.strokeStyle="#c5ffdb28";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*j/5,0,TAU);ctx.stroke()}}
+if(map==="ice"){for(let i=0;i<8;i++){let a=i*TAU/8;line(Math.cos(a)*r*.18,Math.sin(a)*r*.18,Math.cos(a+.12)*r*.96,Math.sin(a+.12)*r*.96,"#eaffff99",3)}}
+if(map==="magnet"){for(let i=0;i<5;i++){ctx.strokeStyle=i%2?"#dda0f95a":"#7de7fd50";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,r*(.16+i*.16),r*(.12+i*.12),t*.22,0,TAU);ctx.stroke()}}
+if(map==="gear"){for(let i=0;i<5;i++){let a=i*TAU/5;ctx.save();ctx.rotate(a);ctx.fillStyle="#1d1b2245";ctx.fillRect(28,-19,r*.82,38);for(let j=0;j<6;j++)line(34+j*(r*.12),-18,40+j*(r*.12),18,"#edc97d5e",3);ctx.restore()}}
+if(map==="space"){for(let i=0;i<4;i++){ctx.strokeStyle="#8eeaff46";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,r*.2+i*r*.18,r*.16+i*r*.12,t*.13,0,TAU);ctx.stroke()}}
+if(map==="volcano"){for(let i=0;i<7;i++){const a=i*TAU/7+t*.05;line(Math.cos(a)*r*.28,Math.sin(a)*r*.28,Math.cos(a+.13)*r*.85,Math.sin(a+.13)*r*.85,"#ffb35a95",4)}}
+if(map==="pirate"){for(let y=-r;y<r;y+=20)line(-r*1.15,y,r*1.15,y,"#5132267c",2);line(-r,0,r,0,"#ffe4b46c",4)}
+if(map==="spring"){for(let i=0;i<6;i++){let a=i*TAU/6;disc(Math.cos(a)*r*.69,Math.sin(a)*r*.69,r*.095,"#ed93e455","#ffccee99")}}
+if(map==="sand"){for(let i=0;i<6;i++){const y=(i-2.5)*r*.3;ctx.strokeStyle="#7c522b55";ctx.lineWidth=3;ctx.beginPath();for(let x=-r;x<=r;x+=10){let yy=y+Math.sin(x*.032+i+t*.3)*9;if(x===-r)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}ctx.stroke()}}
+if(map==="twin"){const sh=islandShift(),bw=bridgeWidth();ctx.fillStyle="#bb9365";ctx.fillRect(-sh,-bw,sh*2,bw*2);for(let x=-sh;x<sh;x+=15)line(x,-bw,x,bw,"#5c4832",2);for(const side of [-1,1]){ctx.strokeStyle="#d9f9c477";ctx.lineWidth=3;ctx.beginPath();ctx.arc(side*sh,0,r*.45,0,TAU);ctx.stroke()}}
+ctx.restore()}
 function draw(){const m=MAPS[map];ctx.clearRect(0,0,W,H);let bg=ctx.createRadialGradient(CX,CY,30,CX,CY,610);bg.addColorStop(0,m.bg);bg.addColorStop(1,"#071319");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 for(let i=0;i<75;i++){let x=(i*153.73)%W,y=(i*97.29)%H;ctx.fillStyle=map==="space"?"#bdd8ff66":"#ffffff12";ctx.beginPath();ctx.arc(x,y,1+i%3*.45,0,TAU);ctx.fill()}
-floorPath();ctx.fillStyle=m.floor;ctx.fill();ctx.save();floorPath();ctx.clip();let surface=ctx.createLinearGradient(CX-radius,CY-radius,CX+radius,CY+radius);surface.addColorStop(0,"#ffffff30");surface.addColorStop(.55,"#ffffff00");surface.addColorStop(1,"#00000044");ctx.fillStyle=surface;ctx.fillRect(0,0,W,H);
-ctx.strokeStyle="#ffffff25";ctx.lineWidth=1;for(let x=0;x<W;x+=34){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+worldArt();floorPath();ctx.fillStyle=m.floor;ctx.fill();ctx.save();floorPath();ctx.clip();let surface=ctx.createLinearGradient(CX-radius,CY-radius,CX+radius,CY+radius);surface.addColorStop(0,"#ffffff30");surface.addColorStop(.55,"#ffffff00");surface.addColorStop(1,"#00000044");ctx.fillStyle=surface;ctx.fillRect(0,0,W,H);
+surfaceArt();
 if(map==="pirate"){ctx.strokeStyle="#412e2650";ctx.lineWidth=3;for(let y=0;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
 if(map==="ice"){ctx.strokeStyle="#f4ffff65";ctx.lineWidth=2;for(let i=0;i<13;i++){let a=i*2.4;ctx.beginPath();ctx.moveTo(CX+Math.cos(a)*60,CY+Math.sin(a)*60);ctx.lineTo(CX+Math.cos(a+.12)*150,CY+Math.sin(a+.12)*150);ctx.lineTo(CX+Math.cos(a)*300,CY+Math.sin(a)*300);ctx.stroke()}}
-for(const z of zones){const glow={magnet:"#f5a7ff",gravity:"#67c9ff",vent:"#ff7b40",spring:"#ffb7e9",sand:"#a16a32",boost:"#a8ff83",vortex:"#98e5ff",repel:"#ff9b79",pulse:"#ffc96b",wind:"#adfafa",portal:"#c6aeff",belt:"#c4f7a3",shield:"#91e6ff"}[z.kind]||"#e7f97b";ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);ctx.fillStyle=glow+"66";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=glow;ctx.stroke();ctx.fillStyle=glow;ctx.textAlign="center";ctx.font="bold 21px system-ui";ctx.fillText({magnet:Math.sin(elapsed*2.2+(z===zones[0]?0:Math.PI))>0?"+":"−",gravity:"◉",vent:"▲",spring:"↟",sand:"≈",boost:"⇈",vortex:"⟳",repel:"✹",pulse:"◉",wind:"➝",portal:"◎",belt:"⟳",shield:"◇"}[z.kind],z.x,z.y+7)}
+for(const z of zones){const glow={conveyor:"#95dcff",reverse:"#95dcff",brake:"#ffc38c",slick:"#cdf9ff",jump:"#ffadef",flip:"#ffca8c",spin:"#edc1ff",gust:"#c2efff",sink:"#d6b279",restore:"#bbffc5",traction:"#b1edc3",crosswind:"#a2d8ff",pull:"#eca1f4",rubber:"#f8c7a4",dash:"#b5fc70",zigzag:"#e2b9fc",slowtime:"#cfc8fe",grip:"#b8eaff",fog:"#d9f5ff",shock:"#ffc080",gravitywell:"#b5a3ff",turbulence:"#baf3ed",shockring:"#ffb179",magnet:"#f5a7ff",gravity:"#67c9ff",vent:"#ff7b40",spring:"#ffb7e9",sand:"#a16a32",boost:"#a8ff83",vortex:"#98e5ff",repel:"#ff9b79",pulse:"#ffc96b",wind:"#adfafa",portal:"#c6aeff",belt:"#c4f7a3",shield:"#91e6ff"}[z.kind]||"#e7f97b";ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);ctx.fillStyle=glow+"66";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=glow;ctx.stroke();if(z.kind==="shockring"){ctx.beginPath();ctx.arc(z.x,z.y,(elapsed*85)%Math.max(1,z.r),0,TAU);ctx.strokeStyle="#fff7ce";ctx.lineWidth=5;ctx.stroke()}ctx.fillStyle=glow;ctx.textAlign="center";ctx.font="bold 21px system-ui";ctx.fillText({magnet:Math.sin(elapsed*2.2+(z===zones[0]?0:Math.PI))>0?"+":"−",gravity:"◉",vent:"▲",spring:"↟",sand:"≈",boost:"⇈",vortex:"⟳",repel:"✹",pulse:"◉",wind:"➝",portal:"◎",belt:"⟳",shield:"◇",conveyor:"→",reverse:"←",brake:"■",slick:"≈",jump:"↟",flip:"↶",spin:"⟳",gust:"➝",sink:"▽",restore:"↑",traction:"⇈",crosswind:"↕",pull:"◎",rubber:"◇",dash:"⇈",zigzag:"⌁",slowtime:"◷",grip:"⊕",fog:"≋",shock:"✹",gravitywell:"◉",turbulence:"≋",shockring:"◎"}[z.kind]||"•",z.x,z.y+7)}
 ctx.restore();if(map!=="twin"){floorPath();ctx.strokeStyle=running&&elapsed<duration*.43?"#e6f7b8":m.edge;ctx.lineWidth=running&&elapsed<duration*.43?11:5;ctx.shadowColor=m.edge;ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0}else{ctx.save();floorPath();ctx.clip();ctx.fillStyle="#ffffff12";ctx.fillRect(0,0,W,H);ctx.restore()}
-for(const o of obstacles){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(elapsed*2);ctx.shadowColor="#000";ctx.shadowBlur=8;ctx.fillStyle="#15252b";ctx.beginPath();ctx.arc(2,3,o.r+3,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=o.hue;ctx.beginPath();if(o.kind==="gear"||o.kind==="final"){for(let i=0;i<20;i++){let a=i*TAU/20,r=o.r*(i%2?.76:1.06);if(i===0)ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath()}else ctx.arc(0,0,o.r,0,TAU);ctx.fill();ctx.strokeStyle="#ffffffb0";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#263743";ctx.beginPath();ctx.arc(0,0,o.r*.35,0,TAU);ctx.fill();ctx.restore()}
+for(const o of obstacles){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(elapsed*2);ctx.shadowColor="#000";ctx.shadowBlur=8;ctx.fillStyle="#15252b";ctx.beginPath();ctx.arc(2,3,o.r+3,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=o.hue;ctx.beginPath();if(o.kind==="piston"||o.kind==="gate"||o.kind==="rail"||o.kind==="crab"){ctx.roundRect(-o.r,-o.r*.7,o.r*2,o.r*1.4,4)}else if(o.kind==="gear"||o.kind==="final"){for(let i=0;i<20;i++){let a=i*TAU/20,r=o.r*(i%2?.76:1.06);if(i===0)ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath()}else ctx.arc(0,0,o.r,0,TAU);ctx.fill();ctx.strokeStyle="#ffffffb0";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#263743";ctx.beginPath();ctx.arc(0,0,o.r*.35,0,TAU);ctx.fill();ctx.restore()}
 for(const p of particles){ctx.globalAlpha=Math.min(1,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,TAU);ctx.fill()}ctx.globalAlpha=1;
-for(const c of cars.filter(c=>c.alive)){const a=Math.hypot(c.vx,c.vy)>8?Math.atan2(c.vy,c.vx):c.heading,s=c.size;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(a);if(c.risk||c.shield>0){ctx.strokeStyle=c.risk?"#ffcb69":"#b2eeff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,s+5,0,TAU);ctx.stroke()}ctx.fillStyle="#0007";ctx.beginPath();ctx.ellipse(2,4,s+4,s*.9,0,0,TAU);ctx.fill();ctx.fillStyle="#15202a";for(const x of [-s*.63,s*.63])for(const y of [-s*.68,s*.68]){ctx.beginPath();ctx.roundRect(x-4,y-4,8,8,3);ctx.fill()}let g=ctx.createLinearGradient(0,-s,0,s);g.addColorStop(0,"#ffffff");g.addColorStop(.15,c.color);g.addColorStop(1,c.color);ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-s,-s*.72,s*2,s*1.44,c.shape===0?s*.7:6);ctx.fill();ctx.strokeStyle="#142431";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#172d3b";ctx.beginPath();ctx.roundRect(-s*.35,-s*.47,s*.9,s*.94,5);ctx.fill();ctx.fillStyle="#a7d6e8";ctx.beginPath();ctx.roundRect(s*.1,-s*.43,s*.34,s*.86,3);ctx.fill();ctx.fillStyle="#fff0c4";ctx.beginPath();ctx.arc(-s*.16,0,s*.32,0,TAU);ctx.fill();ctx.fillStyle=c.face>0?"#bd6260":"#523b2b";ctx.beginPath();ctx.arc(-s*.08,-s*.10,s*.07,0,TAU);ctx.arc(-s*.08,s*.10,s*.07,0,TAU);ctx.fill();ctx.fillStyle="#fff5bd";ctx.fillRect(s*.65,-s*.44,5,5);ctx.fillRect(s*.65,s*.23,5,5);ctx.fillStyle="#ffffff80";ctx.fillRect(-s*.74,-2,s*.48,4);ctx.restore();ctx.font="bold "+(cars.length>24?16:21)+"px system-ui";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="#0c1820";ctx.strokeText(c.name,c.x,c.y-s-7,130);ctx.fillStyle="#fff";ctx.fillText(c.name,c.x,c.y-s-7,130)}
-$("eventHUD").textContent=!running&&!$("result").hidden?winnerNames.join(" · ")+" 우승!":eventUntil>elapsed?eventText:finalPhase&&running?"최종 결전":running&&elapsed<duration*.43?"안전 펜스 작동 중":running?m.title:"";
+for(const c of cars.filter(c=>c.alive)){const a=Math.hypot(c.vx,c.vy)>8?Math.atan2(c.vy,c.vx):c.heading,s=c.size;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(a);if(c.risk||c.shield>0||c.rubber>0){ctx.strokeStyle=c.risk?"#ffcb69":"#b2eeff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,s+5,0,TAU);ctx.stroke()}ctx.fillStyle="#0007";ctx.beginPath();ctx.ellipse(2,4,s+4,s*.9,0,0,TAU);ctx.fill();ctx.fillStyle="#15202a";for(const x of [-s*.63,s*.63])for(const y of [-s*.68,s*.68]){ctx.beginPath();ctx.roundRect(x-4,y-4,8,8,3);ctx.fill()}let g=ctx.createLinearGradient(0,-s,0,s);g.addColorStop(0,"#ffffff");g.addColorStop(.15,c.color);g.addColorStop(1,c.color);ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-s,-s*.72,s*2,s*1.44,c.shape===0?s*.7:6);ctx.fill();ctx.strokeStyle="#142431";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#172d3b";ctx.beginPath();ctx.roundRect(-s*.35,-s*.47,s*.9,s*.94,5);ctx.fill();ctx.fillStyle="#a7d6e8";ctx.beginPath();ctx.roundRect(s*.1,-s*.43,s*.34,s*.86,3);ctx.fill();ctx.fillStyle="#fff0c4";ctx.beginPath();ctx.arc(-s*.16,0,s*.32,0,TAU);ctx.fill();ctx.fillStyle=c.face>0?"#bd6260":"#523b2b";ctx.beginPath();ctx.arc(-s*.08,-s*.10,s*.07,0,TAU);ctx.arc(-s*.08,s*.10,s*.07,0,TAU);ctx.fill();ctx.fillStyle="#fff5bd";ctx.fillRect(s*.65,-s*.44,5,5);ctx.fillRect(s*.65,s*.23,5,5);ctx.fillStyle="#ffffff80";ctx.fillRect(-s*.74,-2,s*.48,4);ctx.restore();ctx.font="bold "+(cars.length>24?16:21)+"px system-ui";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="#0c1820";ctx.strokeText(c.name,c.x,c.y-s-7,130);ctx.fillStyle="#fff";ctx.fillText(c.name,c.x,c.y-s-7,130)}
+$("eventHUD").textContent=!running&&!$("result").hidden?winnerNames.join(" · ")+" 우승!":eventUntil>elapsed?eventText:finalPhase&&running?"최종 결전 · "+(finalDevice?.title||""):running&&activeEvent?activeEvent.title+" 작동 중":running&&elapsed<duration*.43?"안전 펜스 작동 중":running?m.title:"";
 }
 home();resetGame();
 </script></body></html>
